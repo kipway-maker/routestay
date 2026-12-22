@@ -13,8 +13,8 @@ export interface Filters {
   sources: HotelSource[];
 }
 
-export const ALL_SOURCES: HotelSource[] = ["osm", "booking", "hotels_com", "tripadvisor"];
-export const ACTIVE_SOURCES: HotelSource[] = ["osm", "booking", "hotels_com", "tripadvisor"];
+export const ALL_SOURCES: HotelSource[] = ["booking", "hotels_com"];
+export const ACTIVE_SOURCES: HotelSource[] = ["booking", "hotels_com"];
 
 export const DEFAULT_FILTERS: Filters = {
   maxPrice: null,

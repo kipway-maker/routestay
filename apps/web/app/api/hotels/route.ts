@@ -1,6 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
 import { searchHotelsViaBooking } from "@/lib/booking-rapidapi";
-import { searchHotelsViaTripAdvisor } from "@/lib/tripadvisor-rapidapi";
 import { searchHotelsViaHotelsCom } from "@/lib/hotels-rapidapi";
 import { searchHotelsViaOverpass } from "@/lib/overpass";
 import { getCheckDates } from "@/lib/affiliate";
@@ -34,7 +33,7 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({ error: "Étape ou date invalide" }, { status: 400 });
   }
 
-  const activeSources: string[] = sources ?? ["hotels_com", "booking", "tripadvisor"];
+  const activeSources: string[] = sources ?? ["hotels_com", "booking"];
   const { checkIn, checkOut } = getCheckDates(departureDate ?? null);
 
   // Les wrappers RapidAPI acceptent points[] — on passe [stopPoint] pour cibler une seule ville
@@ -46,8 +45,7 @@ export async function POST(req: NextRequest) {
       tasks.push(searchHotelsViaHotelsCom(singlePoint, checkIn, checkOut).catch((e) => { console.error("[HotelsCom]", e); return []; }));
     if (activeSources.includes("booking"))
       tasks.push(searchHotelsViaBooking(singlePoint, checkIn, checkOut).catch((e) => { console.error("[Booking]", e); return []; }));
-    if (activeSources.includes("tripadvisor"))
-      tasks.push(searchHotelsViaTripAdvisor(singlePoint, checkIn, checkOut).catch((e) => { console.error("[TripAdvisor]", e); return []; }));
+    // TripAdvisor retiré : sans coordonnées, impossible de vérifier que la ville est sur la route
   }
 
   // OSM — pas un site de réservation, prix/photos non disponibles

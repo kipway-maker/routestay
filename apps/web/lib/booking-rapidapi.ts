@@ -41,8 +41,12 @@ async function resolveDestinationId(lat: number, lng: number): Promise<string | 
   if (!res.ok) throw new Error(`Booking locations ${res.status}`);
   const data = await res.json();
   const items: any[] = data?.data ?? [];
-  const city = items.find((i: any) => i.dest_type === "city" || i.search_type === "city");
-  return (city ?? items[0])?.dest_id ?? null;
+  // Des communes différentes portent le même nom : on garde la plus proche du point d'étape
+  const nearest = items
+    .filter((i: any) => (i.dest_type === "city" || i.search_type === "city") && i.latitude != null && i.longitude != null)
+    .map((i: any) => ({ id: i.dest_id, km: haversineKm(lat, lng, Number(i.latitude), Number(i.longitude)) }))
+    .sort((a, b) => a.km - b.km)[0];
+  return nearest && nearest.km <= 30 ? nearest.id : null;
 }
 
 async function fetchHotels(

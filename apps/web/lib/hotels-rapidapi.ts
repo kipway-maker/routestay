@@ -51,18 +51,20 @@ async function resolveGaiaId(
   const data = await res.json();
 
   const suggestions: any[] = data?.sr ?? [];
-  // Priorité : résultat avec "France" dans le nom complet
-  const item = suggestions.find((s: any) =>
-    s.regionNames?.fullName?.toLowerCase().includes("france")
-  ) ?? suggestions[0];
+  // Des communes différentes portent le même nom : on garde la plus proche du point d'étape
+  const nearest = suggestions
+    .map((s: any) => ({ s, cLat: Number(s.coordinates?.lat), cLng: Number(s.coordinates?.long) }))
+    .filter((c) => c.s.gaiaId && Number.isFinite(c.cLat) && Number.isFinite(c.cLng))
+    .map((c) => ({ ...c, km: haversineKm(lat, lng, c.cLat, c.cLng) }))
+    .sort((a, b) => a.km - b.km)[0];
 
-  if (!item?.gaiaId) return null;
+  if (!nearest || nearest.km > 30) return null;
 
   return {
-    gaiaId:   String(item.gaiaId),
-    cityName: item.regionNames?.shortName ?? cityName,
-    cityLat:  lat,
-    cityLng:  lng,
+    gaiaId:   String(nearest.s.gaiaId),
+    cityName: nearest.s.regionNames?.shortName ?? cityName,
+    cityLat:  nearest.cLat,
+    cityLng:  nearest.cLng,
   };
 }
 
@@ -173,7 +175,7 @@ async function fetchHotels(
       detourKm,
       detourMinutes,
       routePositionPct,
-      city:                "",
+      city:                item.headingSection.messages?.[0]?.text ?? "",
       pricePerNight:       price,
       currency:            "EUR",
       rating:              (() => {
