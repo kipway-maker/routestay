@@ -459,7 +459,7 @@ if (filterReception24h)
           background: "#FFFFFF",
           borderBottom: "1px solid rgba(0,0,0,0.07)",
           flexShrink: 0,
-          display: "flex", alignItems: "center", gap: "12px",
+          display: "flex", flexWrap: "wrap", alignItems: "center", gap: "12px",
           position: "relative",
           overflow: "visible",
         }}>
@@ -472,7 +472,7 @@ if (filterReception24h)
           </Link>
 
           {/* z-index: 2 → l'input est AU-DESSUS du ruban mais le ruban passe derrière */}
-          <div style={{ flex: 1, minWidth: 0, position: "relative", zIndex: 2 }}>
+          <div className="kw-search-box" style={{ flex: "1 1 300px", minWidth: 0, position: "relative", zIndex: 2 }}>
             <SearchBar onSearch={handleSearch} loading={loading} compact />
           </div>
 

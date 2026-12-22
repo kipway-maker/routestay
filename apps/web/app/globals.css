@@ -74,6 +74,18 @@ input[type="date"]::-webkit-inner-spin-button {
 }
 .leaflet-popup-tip-container { margin-top: -1px; }
 
+/* Page recherche : la barre suit la largeur du panneau (redimensionnable), pas celle de l'écran */
+.kw-search-box { container-type: inline-size; }
+@container (max-width: 430px) {
+  .kw-search { display: grid !important; grid-template-columns: repeat(2, minmax(0, 1fr)); border-radius: 22px !important; padding: 4px; }
+  .kw-search > [data-divider] { display: none; }
+  .kw-search > div:has(> input) { padding: 8px 12px !important; text-align: left; }
+  .kw-search > button { padding: 10px 8px !important; }
+}
+@container (max-width: 240px) {
+  .kw-search { grid-template-columns: minmax(0, 1fr); }
+}
+
 /* ── Téléphone ──────────────────────────────────────────────────────────────
    !important : les composants sont stylés en inline. */
 @media (max-width: 760px) {
@@ -96,7 +108,8 @@ input[type="date"]::-webkit-inner-spin-button {
   .kw-map { order: -1; flex: 0 0 34dvh !important; }
   .kw-divider { display: none !important; }
   .kw-panel { width: 100% !important; flex: 1 1 0 !important; min-height: 0; overflow: hidden auto !important; }
-  .kw-panel-header { flex-direction: column; align-items: stretch !important; }
+  .kw-panel-header { flex-direction: column; flex-wrap: nowrap !important; align-items: stretch !important; }
+  .kw-search-box { flex: none !important; }
   .kw-list { flex: none !important; overflow: visible !important; }
   .kw-list > [data-tutorial="hotels"] { grid-template-columns: minmax(0, 1fr) !important; }
 }
