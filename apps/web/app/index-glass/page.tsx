@@ -188,7 +188,6 @@ export default function IndexGlass() {
         <div style={{ display: "flex", gap: "10px", flexWrap: "wrap", justifyContent: "center" }}>
           <FeatureBadge icon="⚡" label="Borne EV" />
           <FeatureBadge icon="↗" label="Détour en min" />
-          <FeatureBadge icon="🌙" label="Accueil 24h" />
           <FeatureBadge icon="💶" label="Prix par nuit" />
           <FeatureBadge icon="★" label="Note des voyageurs" />
         </div>

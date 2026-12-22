@@ -8,10 +8,14 @@ import { haversineKm } from "@/lib/route-utils";
 
 function deduplicateByProximity(hotels: Hotel[]): Hotel[] {
   const THRESHOLD_KM = 0.2;
+  const nameKey = (h: Hotel) => h.name.toLowerCase().normalize("NFD").replace(/[^a-z0-9]/g, "");
   const kept: Hotel[] = [];
   for (const hotel of hotels) {
     const twin = kept.find(
-      (k) => haversineKm(k.lat, k.lng, hotel.lat, hotel.lng) < THRESHOLD_KM
+      (k) => k.precision || hotel.precision
+        // Position à la commune près : seul le même nom désigne le même hôtel
+        ? k.source !== hotel.source && nameKey(k) === nameKey(hotel) && haversineKm(k.lat, k.lng, hotel.lat, hotel.lng) < 10
+        : haversineKm(k.lat, k.lng, hotel.lat, hotel.lng) < THRESHOLD_KM
     );
     if (!twin) { kept.push(hotel); continue; }
     const twinPrice  = twin.pricePerNight;
@@ -39,10 +43,11 @@ export async function POST(req: NextRequest) {
   // Les wrappers RapidAPI acceptent points[] — on passe [stopPoint] pour cibler une seule ville
   const singlePoint = [stopPoint];
   const tasks: Promise<Hotel[]>[] = [];
+  let failed = false;
 
   if (process.env.RAPIDAPI_KEY) {
     if (activeSources.includes("hotels_com"))
-      tasks.push(searchHotelsViaHotelsCom(singlePoint, checkIn, checkOut).catch((e) => { console.error("[HotelsCom]", e); return []; }));
+      tasks.push(searchHotelsViaHotelsCom(singlePoint, checkIn, checkOut).catch((e) => { console.error("[HotelsCom]", String(e)); failed = true; return []; }));
     if (activeSources.includes("booking"))
       tasks.push(searchHotelsViaBooking(singlePoint, checkIn, checkOut).catch((e) => { console.error("[Booking]", e); return []; }));
     // TripAdvisor retiré : sans coordonnées, impossible de vérifier que la ville est sur la route
@@ -61,5 +66,8 @@ export async function POST(req: NextRequest) {
   const deduplicated = deduplicateByProximity(withPct);
   console.log(`[Hotels] stopPct=${stopPct}% → ${allHotels.length} bruts → ${deduplicated.length} après dédup`);
 
+  if (!deduplicated.length && failed) {
+    return NextResponse.json({ error: "Source d'hôtels indisponible" }, { status: 502 });
+  }
   return NextResponse.json(deduplicated);
 }

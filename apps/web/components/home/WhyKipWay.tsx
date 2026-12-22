@@ -67,7 +67,7 @@ export default function WhyKipWay() {
                 Trouvez un hôtel<br />sur votre route en<br />quelques secondes.
               </h3>
               <p style={{ fontSize: "14px", color: "rgba(255,255,255,0.5)", lineHeight: 1.7, maxWidth: "340px" }}>
-                Entrez départ et arrivée. KipWay calcule votre trajet et affiche chaque hébergement disponible sur le chemin, avec le prix et le détour exact.
+                Entrez départ et arrivée. KipWay calcule votre trajet et affiche chaque hébergement disponible sur le chemin, avec le prix et le détour estimé.
               </p>
             </div>
             {/* Stats row */}
@@ -151,10 +151,10 @@ export default function WhyKipWay() {
               fontSize: "20px",
             }}>🗺️</div>
             <div style={{ fontFamily: "var(--font-nunito, 'Nunito'), sans-serif", fontWeight: 800, fontSize: "16px", color: "#1B2D4B" }}>
-              Détour calculé à la minute
+              Détour estimé en minutes
             </div>
             <div style={{ fontSize: "13px", color: "#6B7280", lineHeight: 1.6 }}>
-              Chaque hôtel affiche le temps de détour exact depuis votre route.
+              Chaque hôtel affiche le temps de détour estimé depuis votre route.
             </div>
           </div>
 

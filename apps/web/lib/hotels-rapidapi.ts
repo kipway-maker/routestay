@@ -8,12 +8,13 @@
  *   3. POST /properties/v3/list  → LodgingCard[] avec nom, prix, photos, URL directe
  *
  * Note : v3/list ne retourne pas de coordonnées par hôtel
- *        → on utilise le centre-ville + offset ±2km comme proxy (idem TripAdvisor)
+ *        → on place l'hôtel au centre de sa commune (precision: "town")
  */
 
 import { Hotel } from "./amadeus";
 import { haversineKm } from "./route-utils";
 import { CITY_CACHE_SECONDS, fetchOpts } from "./fetch-opts";
+import { createTownFinder } from "./town-location";
 
 const RAPIDAPI_HOST = "hotels4.p.rapidapi.com";
 const BASE_URL = `https://${RAPIDAPI_HOST}`;
@@ -29,7 +30,7 @@ function headers() {
 async function reverseGeocode(lat: number, lng: number): Promise<string | null> {
   const key = process.env.NEXT_PUBLIC_MAPTILER_API_KEY;
   if (!key) return null;
-  const url = `https://api.maptiler.com/geocoding/${lng},${lat}.json?key=${key}&language=fr&types=municipality,locality`;
+  const url = `https://api.maptiler.com/geocoding/${lng},${lat}.json?key=${key}&language=fr&types=municipality`;
   const res = await fetch(url);
   if (!res.ok) return null;
   const data = await res.json();
@@ -56,9 +57,11 @@ async function resolveGaiaId(
     .map((s: any) => ({ s, cLat: Number(s.coordinates?.lat), cLng: Number(s.coordinates?.long) }))
     .filter((c) => c.s.gaiaId && Number.isFinite(c.cLat) && Number.isFinite(c.cLng))
     .map((c) => ({ ...c, km: haversineKm(lat, lng, c.cLat, c.cLng) }))
-    .sort((a, b) => a.km - b.km)[0];
+    .filter((c) => c.km <= 30)
+    // La ville entière plutôt qu'un de ses quartiers
+    .sort((a, b) => Number(b.s.type === "CITY") - Number(a.s.type === "CITY") || a.km - b.km)[0];
 
-  if (!nearest || nearest.km > 30) return null;
+  if (!nearest) return null;
 
   return {
     gaiaId:   String(nearest.s.gaiaId),
@@ -82,9 +85,10 @@ async function fetchHotels(
 
   const body = {
     currency: "EUR",
-    eapid: 1,
+    // Site français : le site américain (300000001) renvoie des prix en dollars
+    eapid: 10,
     locale: "fr_FR",
-    siteId: 300000001,
+    siteId: 300000010,
     destination: { regionId: gaiaId },
     checkInDate:  { day: ciD, month: ciM, year: ciY },
     checkOutDate: { day: coD, month: coM, year: coY },
@@ -94,12 +98,15 @@ async function fetchHotels(
     sort: "PRICE_LOW_TO_HIGH",
   };
 
-  const res = await fetch(`${BASE_URL}/properties/v3/list`, {
+  const list = () => fetch(`${BASE_URL}/properties/v3/list`, {
     method: "POST",
     headers: { ...headers(), "Content-Type": "application/json" },
     body: JSON.stringify(body),
     ...fetchOpts(),
+    signal: AbortSignal.timeout(9_000),
   });
+  // Réponse habituelle en 3 à 5 s, mais l'API se bloque parfois : un second essai suffit en général
+  const res = await list().catch(list);
   if (!res.ok) throw new Error(`Hotels4 properties/v3/list ${res.status}`);
   const data = await res.json();
 
@@ -114,13 +121,19 @@ async function fetchHotels(
   }
   if (minDistCity > 30) return []; // ville trop loin de la route
 
+  const townOf = createTownFinder(cityLat, cityLng);
+  const cards = listings.filter((item) => item.__typename === "LodgingCard" && item.headingSection);
+  const nameOf = (item: any): string => (item.headingSection.heading ?? "Hôtel").trim();
+  const townNameOf = (item: any): string => item.headingSection.messages?.[0]?.text ?? "";
+  const towns = await Promise.all(
+    cards.map((item) => townOf(nameOf(item), townNameOf(item), item.cardLink?.resource?.value ?? "")),
+  );
+
   const hotels: Hotel[] = [];
 
-  for (const item of listings) {
-    if (item.__typename !== "LodgingCard") continue;
-    if (!item.headingSection) continue;
-
-    const name: string = (item.headingSection.heading ?? "Hôtel").trim();
+  for (const [i, item] of cards.entries()) {
+    const name = nameOf(item);
+    const town = towns[i];
 
     // Prix : cherche DisplayPrice LEAD
     let price: number | null = null;
@@ -129,8 +142,8 @@ async function fetchHotels(
         for (const li of line.lineItems ?? []) {
           if (li.__typename === "DisplayPrice" && li.role === "LEAD") {
             const raw = li.price?.formatted ?? "";
-            const num = parseFloat(raw.replace(/[^0-9.]/g, ""));
-            if (!isNaN(num)) price = Math.round(num);
+            const num = parseFloat(raw.replace(/[^0-9,]/g, "").replace(",", "."));
+            if (raw.includes("€") && !isNaN(num)) price = Math.round(num);
             break;
           }
         }
@@ -156,12 +169,12 @@ async function fetchHotels(
     // URL directe Hotels.com avec dates déjà incluses
     const directUrl: string = item.cardLink?.resource?.value ?? "";
 
-    // Coordonnées : centre-ville + légère dispersion ~2km (pas de coords par hôtel en v3)
-    const lat = cityLat + (Math.random() - 0.5) * 0.04;
-    const lng = cityLng + (Math.random() - 0.5) * 0.04;
+    const lat = town?.lat ?? cityLat;
+    const lng = town?.lng ?? cityLng;
 
-    const detourKm       = Math.round(minDistCity * 2 * 10) / 10;
-    const detourMinutes  = Math.round((detourKm / 65) * 60);
+    const kmFromRoute    = Math.min(...allRoutePoints.map((p) => haversineKm(lat, lng, p.lat, p.lng)));
+    const detourKm       = Math.round(kmFromRoute * 2 * 10) / 10;
+    const detourMinutes  = town ? Math.round((detourKm / 65) * 60) : null;
     const routePositionPct = Math.round(
       (nearestCityIdx / Math.max(allRoutePoints.length - 1, 1)) * 100
     );
@@ -171,11 +184,12 @@ async function fetchHotels(
       name,
       lat,
       lng,
-      distanceFromRouteKm: Math.round(minDistCity * 10) / 10,
+      precision:           town ? "town" : "unknown",
+      distanceFromRouteKm: Math.round(kmFromRoute * 10) / 10,
       detourKm,
       detourMinutes,
       routePositionPct,
-      city:                item.headingSection.messages?.[0]?.text ?? "",
+      city:                town?.name ?? townNameOf(item),
       pricePerNight:       price,
       currency:            "EUR",
       rating:              (() => {
@@ -246,6 +260,8 @@ export async function searchHotelsViaHotelsCom(
   }
   console.log(`[HotelsCom] ${sampled.length} points → ${uniqueGaiaIds.size} villes uniques`);
 
+  let failure: unknown = resolved.find((r) => r.status === "rejected")?.reason;
+
   // Phase 2 : fetch hôtels pour chaque ville
   const allHotels: Hotel[] = [];
   const seen = new Set<string>();
@@ -258,10 +274,14 @@ export async function searchHotelsViaHotelsCom(
           if (!seen.has(h.id)) { seen.add(h.id); allHotels.push(h); }
         }
       } catch (err) {
-        console.warn(`[HotelsCom] gaiaId ${gaiaId} :`, err);
+        console.warn(`[HotelsCom] gaiaId ${gaiaId} :`, String(err));
+        failure = err;
       }
     })
   );
+
+  // Une panne ne doit pas passer pour « aucun hôtel ici »
+  if (!allHotels.length && failure) throw failure;
 
   console.log(`[HotelsCom] ${allHotels.length} hôtels trouvés`);
   return allHotels;

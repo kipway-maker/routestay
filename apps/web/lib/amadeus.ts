@@ -18,9 +18,11 @@ export interface Hotel {
   name: string;
   lat: number;
   lng: number;
+  /** "town" : lat/lng = centre de la commune ; "unknown" : position inconnue. Absent = position exacte */
+  precision?: "town" | "unknown";
   distanceFromRouteKm: number;
   detourKm: number;
-  detourMinutes: number;
+  detourMinutes: number | null; // null si position inconnue
   routePositionPct: number;
   city: string;
   pricePerNight: number | null;

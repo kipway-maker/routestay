@@ -270,7 +270,7 @@ export default function HotelDetailOverlay({ hotel, estimatedArrival, departureD
             }}>
               <span style={{ fontSize: "11px", color: "#9ca3af", fontWeight: 600, textTransform: "uppercase", letterSpacing: "0.4px" }}>Détour</span>
               <span style={{ fontSize: "18px", fontWeight: 800, color: "#2D4A70" }}>
-                {hotel.detourMinutes === 0 ? "Sur la route" : `+${hotel.detourMinutes} min`}
+                {hotel.detourMinutes === null ? "Non connu" : hotel.detourMinutes === 0 ? "Sur la route" : `env. +${hotel.detourMinutes} min`}
               </span>
             </div>
 

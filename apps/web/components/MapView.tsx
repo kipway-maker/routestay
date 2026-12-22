@@ -4,17 +4,52 @@ import { useEffect, useRef } from "react";
 import maplibregl from "maplibre-gl";
 import "maplibre-gl/dist/maplibre-gl.css";
 import { Hotel } from "@/lib/amadeus";
+import { detourLabel, pointAtPct } from "@/lib/route-utils";
 
 const MAPTILER_KEY = process.env.NEXT_PUBLIC_MAPTILER_API_KEY ?? "";
 const MAP_STYLE = `https://api.maptiler.com/maps/019e69f3-cd46-753f-a7c4-d5924682d95e/style.json?key=${MAPTILER_KEY}`;
 
-function createPriceHTML(price: number | null, selected: boolean, hovered = false) {
+/** Repère d'une commune : hôtels dont seule la ville est connue */
+function townLabel(hotels: Hotel[]): string {
+  const prices = hotels.flatMap((h) => h.pricePerNight ?? []);
+  if (!prices.length) return hotels.length > 1 ? `${hotels.length} hôtels` : "Hôtel";
+  const from = `${Math.min(...prices)} €`;
+  return hotels.length > 1 ? `${hotels.length} dès ${from}` : from;
+}
+
+/** Liste cliquable des hôtels d'une commune */
+function createTownPopup(hotels: Hotel[], onOpen: (id: string) => void): HTMLElement {
+  const box = document.createElement("div");
+  box.style.cssText = "width:250px;max-height:260px;overflow-y:auto;background:#fff;border-radius:18px;padding:14px;font-family:system-ui,sans-serif";
+  const title = document.createElement("div");
+  title.textContent = hotels[0].city;
+  title.style.cssText = "font-weight:800;font-size:14px;color:#1B2D4B";
+  const note = document.createElement("div");
+  note.textContent = "Emplacement exact sur la fiche de l'hôtel";
+  note.style.cssText = "font-size:11px;color:#6B7280;margin:2px 0 8px";
+  box.append(title, note);
+  for (const hotel of hotels) {
+    const row = document.createElement("button");
+    row.style.cssText = "display:flex;justify-content:space-between;gap:10px;width:100%;padding:8px 0;border:none;border-top:1px solid #F3F4F6;background:none;cursor:pointer;text-align:left;font-size:13px;color:#1B2D4B";
+    const name = document.createElement("span");
+    name.textContent = hotel.name;
+    const price = document.createElement("strong");
+    price.textContent = hotel.pricePerNight ? `${hotel.pricePerNight} €` : "Voir";
+    price.style.cssText = "white-space:nowrap;color:#1F8A74";
+    row.append(name, price);
+    row.addEventListener("click", () => onOpen(hotel.id));
+    box.append(row);
+  }
+  return box;
+}
+
+function createPriceHTML(price: number | null, selected: boolean, hovered = false, text?: string) {
   const bg = selected || hovered ? "#2EC4A5" : "#1B2D4B";
   const scale = selected ? "scale(1.18)" : hovered ? "scale(1.22)" : "scale(1)";
   const shadow = hovered || selected
     ? "0 4px 16px rgba(46,196,165,0.45)"
     : "0 2px 8px rgba(0,0,0,0.25)";
-  const label = price ? `${price} €` : "?";
+  const label = text ?? (price ? `${price} €` : "?");
   return `<div style="
     background: ${bg};
     color: #fff;
@@ -94,6 +129,7 @@ export default function MapView({
   const mapRef = useRef<maplibregl.Map | null>(null);
   const markersRef = useRef<Map<string, maplibregl.Marker>>(new Map());
   const popupsRef = useRef<Map<string, maplibregl.Popup>>(new Map());
+  const townsRef = useRef<Map<string, Hotel[]>>(new Map());
   const stopMarkerRef = useRef<maplibregl.Marker | null>(null);
   const routeHoverPopupRef = useRef<maplibregl.Popup | null>(null);
 
@@ -295,22 +331,8 @@ export default function MapView({
     // Positionner sur la polyline exacte (distance cumulée) — pas sur les waypoints grossiers
     const coords = routeRef.current?.coordinates;
     let lat: number, lng: number;
-    if (coords?.length) {
-      let totalDist = 0;
-      const segs: number[] = [0];
-      for (let i = 1; i < coords.length; i++) {
-        const dx = coords[i][0] - coords[i - 1][0];
-        const dy = coords[i][1] - coords[i - 1][1];
-        totalDist += Math.sqrt(dx * dx + dy * dy);
-        segs.push(totalDist);
-      }
-      const target = (stopPct / 100) * totalDist;
-      let i = segs.findIndex((d) => d >= target);
-      if (i <= 0) i = 1;
-      const segLen = segs[i] - segs[i - 1];
-      const t = segLen > 0 ? (target - segs[i - 1]) / segLen : 0;
-      lng = coords[i - 1][0] + t * (coords[i][0] - coords[i - 1][0]);
-      lat = coords[i - 1][1] + t * (coords[i][1] - coords[i - 1][1]);
+    if (coords && coords.length > 1) {
+      ({ lat, lng } = pointAtPct(coords, stopPct));
     } else if (waypoints.length) {
       const idx = Math.min(waypoints.length - 1, Math.floor((stopPct / 100) * waypoints.length));
       lat = waypoints[idx].lat;
@@ -330,6 +352,9 @@ export default function MapView({
       const marker = new maplibregl.Marker({ element: el, anchor: "bottom" })
         .setLngLat([lng, lat])
         .addTo(map);
+      // Au-dessus des prix, sans gêner leurs clics
+      el.style.zIndex = "20";
+      el.style.pointerEvents = "none";
       stopMarkerRef.current = marker;
     }
   }, [stopPct, waypoints, stopPinPulsing, getTimeAtPct]);
@@ -344,7 +369,28 @@ export default function MapView({
     markersRef.current.clear();
     popupsRef.current.clear();
 
-    hotels.forEach((hotel) => {
+    const towns = new Map<string, Hotel[]>();
+    hotels.filter((h) => h.precision === "town").forEach((h) => {
+      const key = `${h.lat},${h.lng}`;
+      towns.set(key, [...(towns.get(key) ?? []), h]);
+    });
+    townsRef.current = towns;
+    towns.forEach((group, key) => {
+      const el = document.createElement("div");
+      el.innerHTML = createPriceHTML(null, false, false, townLabel(group));
+      const popup = new maplibregl.Popup({ offset: [0, -8], maxWidth: "300px", closeButton: false })
+        .setDOMContent(createTownPopup(group, (id) => { popup.remove(); onExpandRef.current(id); }));
+      el.addEventListener("click", (e) => {
+        e.stopPropagation();
+        const wasOpen = popup.isOpen();
+        popupsRef.current.forEach((p) => p.remove());
+        if (!wasOpen) popup.setLngLat([group[0].lng, group[0].lat]).addTo(map);
+      });
+      markersRef.current.set(key, new maplibregl.Marker({ element: el }).setLngLat([group[0].lng, group[0].lat]).addTo(map));
+      popupsRef.current.set(key, popup);
+    });
+
+    hotels.filter((h) => !h.precision).forEach((hotel) => {
       const el = document.createElement("div");
       el.innerHTML = createPriceHTML(hotel.pricePerNight, false);
 
@@ -373,7 +419,7 @@ export default function MapView({
               <span>${hotel.city}</span>
             </div>
             <div style="display:flex;justify-content:space-between;align-items:center">
-              <span style="font-size:12px;color:#2EC4A5;font-weight:700;background:rgba(46,196,165,0.10);border:1px solid rgba(46,196,165,0.22);padding:3px 9px;border-radius:20px">${hotel.detourMinutes === 0 ? "🛣 Sur la route" : `↗ +${hotel.detourMinutes} min`}</span>
+              <span style="font-size:12px;color:#2EC4A5;font-weight:700;background:rgba(46,196,165,0.10);border:1px solid rgba(46,196,165,0.22);padding:3px 9px;border-radius:20px">${detourLabel(hotel.detourMinutes ?? 0)}</span>
               <button onclick="window.__kipwayExpand('${hotel.id}')" style="padding:7px 16px;border-radius:20px;background:linear-gradient(135deg,#2EC4A5,#72D6BE);color:#fff;border:none;font-size:12px;font-weight:700;cursor:pointer;box-shadow:0 3px 10px rgba(46,196,165,0.4)">Voir →</button>
             </div>
           </div>
@@ -433,10 +479,12 @@ export default function MapView({
   useEffect(() => {
     markersRef.current.forEach((marker, id) => {
       const el = marker.getElement();
+      const town = townsRef.current.get(id);
       const hotel = hotels.find((h) => h.id === id);
-      const isSelected = id === selectedHotelId;
-      const isHovered = id === hoveredHotelId;
-      if (hotel) el.innerHTML = createPriceHTML(hotel.pricePerNight, isSelected, isHovered);
+      const isSelected = town ? town.some((h) => h.id === selectedHotelId) : id === selectedHotelId;
+      const isHovered = town ? town.some((h) => h.id === hoveredHotelId) : id === hoveredHotelId;
+      if (town) el.innerHTML = createPriceHTML(null, isSelected, isHovered, townLabel(town));
+      else if (hotel) el.innerHTML = createPriceHTML(hotel.pricePerNight, isSelected, isHovered);
       el.style.zIndex = isHovered ? "10" : isSelected ? "5" : "";
     });
   }, [selectedHotelId, hoveredHotelId, hotels]);

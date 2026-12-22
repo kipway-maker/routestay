@@ -13,6 +13,7 @@ import FocusPointBand from "@/components/FocusPointBand";
 import HotelDetailOverlay from "@/components/HotelDetailOverlay";
 import SpotlightTutorial from "@/components/SpotlightTutorial";
 import { Hotel } from "@/lib/amadeus";
+import { estimateDetourMinutes, pointAtPct } from "@/lib/route-utils";
 
 const MapView = nextDynamic(() => import("@/components/MapView"), { ssr: false });
 
@@ -239,8 +240,6 @@ export default function SearchPageClient() {
     }
     return today;
   });
-  const [useArrivalCheck, setUseArrivalCheck] = useState(false);
-  const [filterReception24h, setFilterReception24h] = useState(false);
   const [filterModalOpen, setFilterModalOpen] = useState(false);
   const [expandedHotelId, setExpandedHotelId] = useState<string | null>(null);
   // Point d'étape : position sur la route (0–100), null avant le premier chargement
@@ -253,6 +252,7 @@ export default function SearchPageClient() {
   const [stopPinPulsing, setStopPinPulsing] = useState(false);
   const [tutorialReady, setTutorialReady] = useState(false);
   const isDraggingStop = useRef(false);
+  const hotelRequest = useRef(0);
   const timelineRef = useRef<HTMLDivElement>(null);
   const reverseDebounceRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const cityCache = useRef<Map<string, string>>(new Map());
@@ -263,24 +263,7 @@ export default function SearchPageClient() {
 
   function getArrival(hotel: Hotel): string | null {
     if (!departureTime || !routeDurationSec) return null;
-    return addMinutes(departureTime, Math.round(routeDurationSec / 60) + hotel.detourMinutes);
-  }
-
-  function timeToMin(t: string): number {
-    const [h, m] = t.split(":").map(Number);
-    return h * 60 + m;
-  }
-
-  function getCheckinStatus(hotel: Hotel): "ok" | "tight" | "late" | "always" {
-    if (!useArrivalCheck) return "ok";
-    const arrival = getArrival(hotel);
-    if (!hotel.checkinDeadline) return "always"; // 24h
-    if (!arrival) return "ok";
-    const arrMin = timeToMin(arrival);
-    const deadlineMin = timeToMin(hotel.checkinDeadline);
-    if (arrMin > deadlineMin) return "late";
-    if (deadlineMin - arrMin <= 60) return "tight"; // moins d'1h de marge
-    return "ok";
+    return addMinutes(departureTime, Math.round(routeDurationSec / 60) + (hotel.detourMinutes ?? 0));
   }
 
   useEffect(() => {
@@ -308,11 +291,9 @@ export default function SearchPageClient() {
     if (filters.maxPrice !== null)
       list = list.filter((h) => h.pricePerNight !== null && h.pricePerNight <= filters.maxPrice!);
     if (filters.maxDetourMin !== null)
-      list = list.filter((h) => h.detourMinutes <= filters.maxDetourMin!);
+      list = list.filter((h) => h.detourMinutes !== null && h.detourMinutes <= filters.maxDetourMin!);
     if (filters.minRating !== null)
       list = list.filter((h) => h.rating !== null && h.rating >= filters.minRating!);
-if (filterReception24h)
-      list = list.filter((h) => h.checkinDeadline === null);
     if (filters.accommodationType !== null)
       list = list.filter((h) => h.accommodationType === filters.accommodationType);
     if (filters.sortBy === "price_asc")
@@ -320,16 +301,10 @@ if (filterReception24h)
     else if (filters.sortBy === "rating_desc")
       list.sort((a, b) => (b.rating ?? 0) - (a.rating ?? 0));
     else if (filters.sortBy === "detour_asc")
-      list.sort((a, b) => a.detourMinutes - b.detourMinutes);
-    if (useArrivalCheck) {
-      list.sort((a, b) => {
-        const rank = { ok: 0, always: 0, tight: 1, late: 2 };
-        return (rank[getCheckinStatus(a)] ?? 0) - (rank[getCheckinStatus(b)] ?? 0);
-      });
-    }
+      list.sort((a, b) => (a.detourMinutes ?? 999) - (b.detourMinutes ?? 999));
     return list;
   // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [hotels, filters, filterReception24h, useArrivalCheck, departureTime, routeDurationSec]);
+  }, [hotels, filters]);
 
   function toggleHotel(id: string) {
     setSelectedHotel((prev) => (prev === id ? null : id));
@@ -340,10 +315,18 @@ if (filterReception24h)
   }
 
   /** Fetch hôtels autour d'un point précis de la route */
-  async function fetchHotelsAt(pct: number, wpts: Array<{ lat: number; lng: number }>) {
+  async function fetchHotelsAt(
+    pct: number,
+    wpts: Array<{ lat: number; lng: number }>,
+    line = route?.coordinates ?? [],
+    zoomToStop = true,
+  ) {
     if (!wpts.length) return;
+    // Étape déplacée ou trajet changé entre-temps : la réponse en retard est ignorée
+    const request = ++hotelRequest.current;
     const idx = Math.min(wpts.length - 1, Math.floor((pct / 100) * wpts.length));
-    const stopPoint = wpts[idx];
+    // Point exact du repère ; les waypoints sont espacés de 50 km
+    const stopPoint = line.length > 1 ? pointAtPct(line, pct) : wpts[idx];
     setFlyToStop(null); // reset pour que le prochain résultat retrigger l'effet
     setHotelLoading(true);
     setHotelMessage(null);
@@ -356,25 +339,30 @@ if (filterReception24h)
         body: JSON.stringify({ stopPoint, stopPct: pct, departureDate, sources: filters.sources }),
       });
       if (res.ok) {
-        const found = await res.json();
-        setHotels(found);
+        const found: Hotel[] = await res.json();
+        if (request !== hotelRequest.current) return;
+        setHotels(found.map((h) => h.precision === "unknown" || !line.length
+          ? h
+          : { ...h, detourMinutes: estimateDetourMinutes(h.lat, h.lng, line) }));
         if (!found.length) setHotelMessage("Aucun hôtel trouvé ici. Essayez une autre étape sur la route.");
         setTutorialReady(true);
-        setFlyToStop({ lat: stopPoint.lat, lng: stopPoint.lng });
-      } else {
+        if (zoomToStop) setFlyToStop({ lat: stopPoint.lat, lng: stopPoint.lng });
+      } else if (request === hotelRequest.current) {
         setHotelMessage(res.status === 429
           ? "Beaucoup de recherches en peu de temps. Réessayez un peu plus tard."
           : "La recherche n'a pas abouti. Réessayez dans un instant.");
       }
     } catch (err) {
       console.error(err);
-      setHotelMessage("La recherche n'a pas abouti. Vérifiez votre connexion et réessayez.");
+      if (request === hotelRequest.current) setHotelMessage("La recherche n'a pas abouti. Vérifiez votre connexion et réessayez.");
     } finally {
-      setHotelLoading(false);
+      if (request === hotelRequest.current) setHotelLoading(false);
     }
   }
 
   async function runSearch(org: Place, dest: Place) {
+    hotelRequest.current++;
+    setHotelLoading(false);
     setLoading(true);
     setHotelMessage(null);
     setHotels([]);
@@ -398,6 +386,11 @@ if (filterReception24h)
       setWaypoints(wpts);
       setLoading(false);
       setHasInteracted(false);
+      // Première étape proposée à mi-parcours, la carte garde la vue du trajet entier
+      if (wpts.length) {
+        setStopPct(50);
+        fetchHotelsAt(50, wpts, dirData.geometry.coordinates, false);
+      }
     } catch (err) {
       console.error(err);
       setLoading(false);
@@ -699,6 +692,7 @@ if (filterReception24h)
                           onClick={(e) => {
                             if (stopPinHovered && !isDraggingStop.current) {
                               e.stopPropagation();
+                              hotelRequest.current++; setHotelLoading(false);
                               setStopPct(null); setHotels([]); setHasInteracted(false); setFlyToStop(null);
                             }
                           }}
@@ -741,28 +735,12 @@ if (filterReception24h)
             <div style={{ display: "flex", gap: "10px", flexWrap: "wrap", alignItems: "center" }}>
               {([
                 {
-                  key: "checkin",
-                  emoji: "⏰",
-                  label: "Check-in",
-                  sublabel: "Vérifie les horaires",
-                  active: useArrivalCheck,
-                  toggle: () => setUseArrivalCheck((v) => !v),
-                },
-                {
                   key: "nodetour",
                   emoji: "🛣",
                   label: "Sur la route",
                   sublabel: "Aucun détour",
                   active: filters.maxDetourMin === 5,
                   toggle: () => setFilters((f) => ({ ...f, maxDetourMin: f.maxDetourMin === 5 ? null : 5 })),
-                },
-                {
-                  key: "24h",
-                  emoji: "🌙",
-                  label: "Accueil 24h",
-                  sublabel: "Kiosque / réception",
-                  active: filterReception24h,
-                  toggle: () => setFilterReception24h((v) => !v),
                 },
               ]).map((item) => (
                 <button
@@ -896,40 +874,8 @@ if (filterReception24h)
           ) : (
             <div data-tutorial="hotels" style={{ display: "grid", gridTemplateColumns: getGridCols(splitPct), gap: "12px" }}>
               {filteredHotels.map((hotel) => {
-                const status = getCheckinStatus(hotel);
                 return (
-                  <div
-                    key={hotel.id}
-                    style={{
-                      opacity: status === "late" ? 0.45 : 1,
-                      transition: "opacity 0.2s",
-                      position: "relative",
-                    }}
-                  >
-                    {status === "late" && (
-                      <div style={{
-                        position: "absolute", top: "8px", right: "8px", zIndex: 2,
-                        background: "#EF4444", color: "#fff",
-                        fontSize: "10px", fontWeight: 700,
-                        padding: "3px 9px", borderRadius: "20px",
-                        boxShadow: "0 2px 6px rgba(239,68,68,0.45)",
-                        pointerEvents: "none",
-                      }}>
-                        ✕ Fermé
-                      </div>
-                    )}
-                    {status === "tight" && (
-                      <div style={{
-                        position: "absolute", top: "8px", right: "8px", zIndex: 2,
-                        background: "#F59E0B", color: "#fff",
-                        fontSize: "10px", fontWeight: 700,
-                        padding: "3px 9px", borderRadius: "20px",
-                        boxShadow: "0 2px 6px rgba(245,158,11,0.45)",
-                        pointerEvents: "none",
-                      }}>
-                        ⚠ Limite
-                      </div>
-                    )}
+                  <div key={hotel.id}>
                     <div
                       onMouseEnter={() => setHoveredHotel(hotel.id)}
                       onMouseLeave={() => setHoveredHotel(null)}
@@ -938,7 +884,6 @@ if (filterReception24h)
                         hotel={hotel}
                         selected={selectedHotel === hotel.id}
                         onSelect={(id) => { toggleHotel(id); setExpandedHotelId(id); }}
-                        estimatedArrival={useArrivalCheck ? getArrival(hotel) : null}
                       />
                     </div>
                   </div>

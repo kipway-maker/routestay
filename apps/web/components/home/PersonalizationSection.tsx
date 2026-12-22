@@ -5,7 +5,6 @@ const FILTERS = [
   { icon: "⚡", label: "Borne EV", desc: "Chargez votre voiture pendant votre nuit", color: "#06D6A0", angle: 5 },
   { icon: "★", label: "Top noté", desc: "Uniquement les hôtels ≥ 4 ou ≥ 4,5 étoiles", color: "#F0D264", angle: -6 },
   { icon: "↗", label: "Sans détour", desc: "Hôtels à moins de 5 min de votre route", color: "#2D4A70", angle: 9 },
-  { icon: "🌙", label: "Accueil 24h", desc: "Arrivée à n'importe quelle heure garantie", color: "#A78BFA", angle: -4 },
 ];
 
 // Panneau directionnel SVG — style KipWay
@@ -96,14 +95,6 @@ function SignpostIllustration() {
         <polygon points="152,-24 177,0 152,24" fill="#2D4A70" />
         <text x="10" y="-5" fontFamily="'Segoe UI', system-ui, sans-serif" fontWeight="800" fontSize="13" fill="white">↗ Sans détour</text>
         <text x="10" y="12" fontFamily="'Segoe UI', system-ui, sans-serif" fontSize="10" fill="rgba(255,255,255,0.75)">≤ 5 min de votre route</text>
-      </g>
-
-      {/* Panneau 5 — 24h (gauche) */}
-      <g transform="translate(210, 408) rotate(-8)" filter="url(#signShadow)">
-        <rect x="-148" y="-24" width="168" height="48" rx="6" fill="#A78BFA" />
-        <polygon points="-148,-24 -173,0 -148,24" fill="#A78BFA" />
-        <text x="-118" y="-5" fontFamily="'Segoe UI', system-ui, sans-serif" fontWeight="800" fontSize="13" fill="white">🌙 Accueil 24h</text>
-        <text x="-118" y="12" fontFamily="'Segoe UI', system-ui, sans-serif" fontSize="10" fill="rgba(255,255,255,0.75)">Arrivée à toute heure</text>
       </g>
 
       {/* ── KipWay Pin — grand, au centre ── */}
@@ -205,7 +196,7 @@ export default function PersonalizationSection() {
             marginBottom: "36px",
             maxWidth: "480px",
           }}>
-            Chaque voyageur est différent. Filtrez les hôtels selon vos critères exacts : budget, bornes de recharge, heure d'arrivée, détour acceptable. Vous ne verrez que ce qui vous correspond vraiment.
+            Chaque voyageur est différent. Filtrez les hôtels selon vos critères exacts : budget, bornes de recharge, détour acceptable. Vous ne verrez que ce qui vous correspond vraiment.
           </p>
 
           {/* Feature list */}
@@ -213,7 +204,6 @@ export default function PersonalizationSection() {
             {[
               { icon: "💶", label: "Fourchette de prix", detail: "Affichez uniquement les hôtels dans votre budget", color: "#2EC4A5" },
               { icon: "⚡", label: "Borne de recharge EV", detail: "Filtrez les établissements équipés pour voitures électriques", color: "#06D6A0" },
-              { icon: "🕐", label: "Heure de check-in", detail: "Masquez les hôtels que vous ne pourrez pas atteindre à temps", color: "#2D4A70" },
               { icon: "↗", label: "Détour minimal", detail: "Uniquement les hôtels à moins de X minutes de votre route", color: "#F0D264" },
               { icon: "★", label: "Note minimale", detail: "Ne gardez que les établissements bien notés", color: "#A78BFA" },
             ].map((f, i) => (

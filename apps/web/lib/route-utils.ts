@@ -57,3 +57,30 @@ export function sampleRoutePoints(
 
   return result;
 }
+
+/** Aller-retour estimé depuis le point de route le plus proche, à vol d'oiseau et à 65 km/h */
+export function estimateDetourMinutes(lat: number, lng: number, route: [number, number][]): number {
+  let nearestKm = Infinity;
+  for (const [rLng, rLat] of route) nearestKm = Math.min(nearestKm, haversineKm(lat, lng, rLat, rLng));
+  return Math.round(((nearestKm * 2) / 65) * 60);
+}
+
+export function detourLabel(minutes: number): string {
+  return minutes === 0 ? "🛣 Sur la route" : `↗ ~${minutes} min`;
+}
+
+/** Point situé à pct % de la longueur du tracé, comme le repère d'étape de la carte */
+export function pointAtPct(route: [number, number][], pct: number): RoutePoint {
+  const lengths = [0];
+  for (let i = 1; i < route.length; i++) {
+    lengths.push(lengths[i - 1] + Math.hypot(route[i][0] - route[i - 1][0], route[i][1] - route[i - 1][1]));
+  }
+  const target = (pct / 100) * lengths[lengths.length - 1];
+  const i = Math.max(1, lengths.findIndex((d) => d >= target));
+  const segment = lengths[i] - lengths[i - 1];
+  const t = segment > 0 ? (target - lengths[i - 1]) / segment : 0;
+  return {
+    lng: route[i - 1][0] + t * (route[i][0] - route[i - 1][0]),
+    lat: route[i - 1][1] + t * (route[i][1] - route[i - 1][1]),
+  };
+}

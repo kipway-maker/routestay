@@ -2,6 +2,7 @@
 
 import { useRef, useState, useCallback } from "react";
 import { Hotel } from "@/lib/amadeus";
+import { detourLabel } from "@/lib/route-utils";
 
 interface HotelCardProps {
   hotel: Hotel;
@@ -169,11 +170,6 @@ export default function HotelCard({ hotel, selected, onSelect, estimatedArrival 
               ⚡ EV
             </GlassPill>
           )}
-          {!hotel.checkinDeadline && (
-            <GlassPill color="rgba(27,45,75,0.45)" border="rgba(255,255,255,0.3)" textColor="#fff">
-              ✦ 24h
-            </GlassPill>
-          )}
         </div>
 
         {/* Prix bas-droit sur photo */}
@@ -211,7 +207,7 @@ export default function HotelCard({ hotel, selected, onSelect, estimatedArrival 
         {/* Ville + note */}
         <div style={{ display: "flex", alignItems: "center", gap: "6px", marginBottom: "10px" }}>
           <span style={{ fontSize: "11px", color: "rgba(27,45,75,0.55)", fontWeight: 500 }}>
-            📍 {hotel.city}
+            📍 {hotel.city || "Commune non précisée"}
           </span>
           {hotel.rating && (
             <GlassPill color="rgba(240,210,100,0.22)" border="rgba(240,210,100,0.45)" textColor="#A07000">
@@ -222,9 +218,11 @@ export default function HotelCard({ hotel, selected, onSelect, estimatedArrival 
 
         {/* Badges détour + EV */}
         <div style={{ display: "flex", gap: "6px", flexWrap: "wrap", marginBottom: "8px" }}>
-          <GlassPill color="rgba(45,74,112,0.20)" border="rgba(45,74,112,0.45)" textColor="#2A7090">
-            {hotel.detourMinutes === 0 ? "🛣 Sur la route" : `↗ +${hotel.detourMinutes} min`}
-          </GlassPill>
+          {hotel.detourMinutes !== null && (
+            <GlassPill color="rgba(45,74,112,0.20)" border="rgba(45,74,112,0.45)" textColor="#2A7090">
+              {detourLabel(hotel.detourMinutes)}
+            </GlassPill>
+          )}
           {hotel.hasEVCharger && (
             <GlassPill color="rgba(6,214,160,0.15)" border="rgba(6,214,160,0.35)" textColor="#008060">
               ⚡ +20 min recharge

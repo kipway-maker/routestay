@@ -22,7 +22,7 @@ function headers() {
 async function reverseGeocode(lat: number, lng: number): Promise<string | null> {
   const key = process.env.NEXT_PUBLIC_MAPTILER_API_KEY;
   if (!key) return null;
-  const url = `https://api.maptiler.com/geocoding/${lng},${lat}.json?key=${key}&language=fr&types=municipality,locality`;
+  const url = `https://api.maptiler.com/geocoding/${lng},${lat}.json?key=${key}&language=fr&types=municipality`;
   const res = await fetch(url);
   if (!res.ok) return null;
   const data = await res.json();
