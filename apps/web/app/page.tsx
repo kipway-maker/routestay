@@ -2,6 +2,7 @@
 
 import { useRouter } from "next/navigation";
 import SearchBar from "@/components/SearchBar";
+import Logo from "@/components/Logo";
 import TutorialRoute from "@/components/home/TutorialRoute";
 
 interface Place { name: string; lat: number; lng: number; }
@@ -30,10 +31,9 @@ export default function HomePage() {
         padding: "0 clamp(24px,6vw,80px)", height: "150px",
         display: "flex", alignItems: "center", justifyContent: "space-between",
       }}>
-        <div style={{ position: "absolute", top: 0, left: 0, right: 0, height: "3px", background: "linear-gradient(90deg, #E8644A, #F09070, #6FA8C0)" }} />
+        <div style={{ position: "absolute", top: 0, left: 0, right: 0, height: "3px", background: "linear-gradient(90deg, #2EC4A5, #72D6BE, #2D4A70)" }} />
         <a href="/" style={{ display: "flex", alignItems: "center", textDecoration: "none" }}>
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src="/logo-kipway-v3.png" alt="KipWay" style={{ height: "130px", width: "auto" }} />
+          <Logo size={64} />
         </a>
       </header>
 
@@ -54,18 +54,18 @@ export default function HomePage() {
             fontFamily: "var(--font-nunito,'Nunito'),sans-serif",
             fontWeight: 900,
             fontSize: "clamp(34px, 4.5vw, 64px)",
-            color: "#1E1E2E",
+            color: "#1B2D4B",
             lineHeight: 1.08,
             letterSpacing: "-0.03em",
             marginBottom: "16px",
             pointerEvents: "none",
           }}>
             Tous les hôtels{" "}
-            <span style={{ color: "#E8644A" }}>sur votre route</span>
+            <span style={{ color: "#2EC4A5" }}>sur votre route</span>
           </h1>
           <p style={{
             fontSize: "clamp(15px, 1.4vw, 18px)",
-            color: "#4A6FA0",
+            color: "#2D4A70",
             maxWidth: "500px",
             lineHeight: 1.65,
             marginBottom: "28px",
@@ -79,11 +79,11 @@ export default function HomePage() {
         </div>
       </div>
 
-      <div style={{ height: "80px", background: "linear-gradient(to bottom, #FFD4A8, #E8644A)" }} />
+      <div style={{ height: "80px", background: "linear-gradient(to bottom, #A7E7D6, #2EC4A5)" }} />
 
       {/* ── CTA FINAL ── */}
       <section id="cta" style={{
-        background: "#E8644A",
+        background: "#2EC4A5",
         padding: "60px clamp(24px,6vw,80px) 80px",
         textAlign: "center",
       }}>
@@ -102,7 +102,7 @@ export default function HomePage() {
         </div>
       </section>
 
-      <div style={{ height: "80px", background: "linear-gradient(to bottom, #E8644A, #F8F7F4)" }} />
+      <div style={{ height: "80px", background: "linear-gradient(to bottom, #2EC4A5, #F8F7F4)" }} />
 
       {/* ── FOOTER ── */}
       <footer style={{ background: "#F8F7F4", fontFamily: "var(--font-inter,'Inter'),sans-serif" }}>
@@ -115,13 +115,13 @@ export default function HomePage() {
             padding: "48px 56px", gap: "48px", overflow: "hidden", position: "relative",
           }}>
             <div style={{ flex: 1, minWidth: 0 }}>
-              <div style={{ fontSize: "12px", fontWeight: 700, color: "#E8644A", letterSpacing: "1px", textTransform: "uppercase", marginBottom: "10px" }}>
+              <div style={{ fontSize: "12px", fontWeight: 700, color: "#2EC4A5", letterSpacing: "1px", textTransform: "uppercase", marginBottom: "10px" }}>
                 Vous gérez un hébergement ?
               </div>
               <h3 style={{
                 fontFamily: "var(--font-nunito,'Nunito'),sans-serif",
                 fontWeight: 900, fontSize: "clamp(22px,2.5vw,32px)",
-                color: "#1E1E2E", marginBottom: "12px", lineHeight: 1.15, letterSpacing: "-0.02em",
+                color: "#1B2D4B", marginBottom: "12px", lineHeight: 1.15, letterSpacing: "-0.02em",
               }}>
                 Référencez votre établissement sur KipWay
               </h3>
@@ -131,7 +131,7 @@ export default function HomePage() {
               <a href="mailto:contact@kipway.fr" style={{
                 display: "inline-flex", alignItems: "center", gap: "8px",
                 padding: "13px 24px", borderRadius: "50px",
-                background: "#1E1E2E", color: "#fff",
+                background: "#1B2D4B", color: "#fff",
                 fontSize: "14px", fontWeight: 700, textDecoration: "none",
                 fontFamily: "var(--font-nunito,'Nunito'),sans-serif",
               }}>
@@ -139,11 +139,11 @@ export default function HomePage() {
               </a>
             </div>
             <div style={{ flexShrink: 0, width: "220px", height: "180px", position: "relative", display: "flex", alignItems: "center", justifyContent: "center" }}>
-              <div style={{ position: "absolute", width: "180px", height: "180px", borderRadius: "50%", border: "1px dashed rgba(232,100,74,0.2)" }} />
-              <div style={{ position: "absolute", width: "110px", height: "110px", borderRadius: "50%", border: "1px dashed rgba(232,100,74,0.15)" }} />
-              <div style={{ width: "48px", height: "48px", borderRadius: "50%", background: "linear-gradient(135deg,#E8644A,#F09070)", display: "flex", alignItems: "center", justifyContent: "center", fontSize: "20px", boxShadow: "0 8px 24px rgba(232,100,74,0.35)", zIndex: 1 }}>📍</div>
+              <div style={{ position: "absolute", width: "180px", height: "180px", borderRadius: "50%", border: "1px dashed rgba(46,196,165,0.2)" }} />
+              <div style={{ position: "absolute", width: "110px", height: "110px", borderRadius: "50%", border: "1px dashed rgba(46,196,165,0.15)" }} />
+              <div style={{ width: "48px", height: "48px", borderRadius: "50%", background: "linear-gradient(135deg,#2EC4A5,#72D6BE)", display: "flex", alignItems: "center", justifyContent: "center", fontSize: "20px", boxShadow: "0 8px 24px rgba(46,196,165,0.35)", zIndex: 1 }}>📍</div>
               {[{ icon: "🏨", x: "50%", y: "6%" }, { icon: "🛖", x: "84%", y: "38%" }, { icon: "🏡", x: "70%", y: "80%" }, { icon: "🏕️", x: "14%", y: "72%" }, { icon: "🏩", x: "8%", y: "28%" }].map((item, i) => (
-                <div key={i} style={{ position: "absolute", left: item.x, top: item.y, transform: "translate(-50%,-50%)", width: "40px", height: "40px", borderRadius: "50%", background: "#fff", border: "1.5px solid rgba(232,100,74,0.2)", boxShadow: "0 2px 12px rgba(0,0,0,0.08)", display: "flex", alignItems: "center", justifyContent: "center", fontSize: "16px" }}>
+                <div key={i} style={{ position: "absolute", left: item.x, top: item.y, transform: "translate(-50%,-50%)", width: "40px", height: "40px", borderRadius: "50%", background: "#fff", border: "1.5px solid rgba(46,196,165,0.2)", boxShadow: "0 2px 12px rgba(0,0,0,0.08)", display: "flex", alignItems: "center", justifyContent: "center", fontSize: "16px" }}>
                   {item.icon}
                 </div>
               ))}
@@ -154,8 +154,7 @@ export default function HomePage() {
         <div style={{ maxWidth: "1100px", margin: "0 auto", padding: "48px clamp(24px,6vw,80px) 32px", display: "grid", gridTemplateColumns: "1.4fr 1fr 1fr 1.4fr", gap: "clamp(24px,5vw,60px)", alignItems: "start" }}>
           <div>
             <p style={{ fontSize: "13px", color: "#6B7280", lineHeight: 1.7, marginBottom: "16px", maxWidth: "220px" }}>Tous les hôtels sur votre route, avec le prix et le détour.</p>
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src="/logo-kipway-v3.png" alt="KipWay" style={{ height: "56px", width: "auto" }} />
+            <Logo size={36} />
           </div>
           <div>
             <div style={{ fontSize: "11px", fontWeight: 700, color: "#9CA3AF", letterSpacing: "1px", textTransform: "uppercase", marginBottom: "14px" }}>Produit</div>
@@ -177,8 +176,8 @@ export default function HomePage() {
             <div style={{ fontSize: "11px", fontWeight: 700, color: "#9CA3AF", letterSpacing: "1px", textTransform: "uppercase", marginBottom: "14px" }}>Newsletter</div>
             <p style={{ fontSize: "13px", color: "#6B7280", lineHeight: 1.6, marginBottom: "16px" }}>Nouveautés, destinations et offres exclusives.</p>
             <div style={{ display: "flex", gap: "8px" }}>
-              <input type="email" placeholder="Votre email..." style={{ flex: 1, minWidth: 0, padding: "10px 16px", borderRadius: "50px", border: "1.5px solid #e5e7eb", fontSize: "13px", color: "#1E1E2E", background: "#fff", outline: "none" }} />
-              <button style={{ width: "40px", height: "40px", borderRadius: "50%", background: "#1E1E2E", color: "#fff", border: "none", cursor: "pointer", fontSize: "16px", flexShrink: 0, display: "flex", alignItems: "center", justifyContent: "center" }}>→</button>
+              <input type="email" placeholder="Votre email..." style={{ flex: 1, minWidth: 0, padding: "10px 16px", borderRadius: "50px", border: "1.5px solid #e5e7eb", fontSize: "13px", color: "#1B2D4B", background: "#fff", outline: "none" }} />
+              <button style={{ width: "40px", height: "40px", borderRadius: "50%", background: "#1B2D4B", color: "#fff", border: "none", cursor: "pointer", fontSize: "16px", flexShrink: 0, display: "flex", alignItems: "center", justifyContent: "center" }}>→</button>
             </div>
           </div>
         </div>

@@ -12,19 +12,19 @@ export default function WhyKipWay() {
         <div style={{ marginBottom: "36px" }}>
           <div style={{
             display: "inline-flex", alignItems: "center", gap: "8px",
-            background: "rgba(232,100,74,0.08)",
-            border: "1px solid rgba(232,100,74,0.2)",
+            background: "rgba(46,196,165,0.08)",
+            border: "1px solid rgba(46,196,165,0.2)",
             borderRadius: "20px", padding: "5px 14px",
             marginBottom: "14px",
           }}>
-            <span style={{ fontSize: "11px", fontWeight: 700, color: "#E8644A", letterSpacing: "1px", textTransform: "uppercase" }}>
+            <span style={{ fontSize: "11px", fontWeight: 700, color: "#2EC4A5", letterSpacing: "1px", textTransform: "uppercase" }}>
               Pourquoi KipWay
             </span>
           </div>
           <h2 style={{
             fontFamily: "var(--font-nunito, 'Nunito'), sans-serif",
             fontWeight: 900, fontSize: "clamp(26px, 3vw, 40px)",
-            color: "#1E1E2E", letterSpacing: "-0.02em", margin: 0,
+            color: "#1B2D4B", letterSpacing: "-0.02em", margin: 0,
           }}>
             Simple, rapide, fait pour la route.
           </h2>
@@ -42,7 +42,7 @@ export default function WhyKipWay() {
           <div style={{
             gridColumn: "1 / 3",
             gridRow: "1 / 3",
-            background: "#1E1E2E",
+            background: "#1B2D4B",
             borderRadius: "20px",
             padding: "40px",
             display: "flex", flexDirection: "column", justifyContent: "space-between",
@@ -53,7 +53,7 @@ export default function WhyKipWay() {
             <div style={{
               position: "absolute", bottom: "-60px", right: "-60px",
               width: "280px", height: "280px", borderRadius: "50%",
-              background: "radial-gradient(circle, rgba(232,100,74,0.18) 0%, transparent 70%)",
+              background: "radial-gradient(circle, rgba(46,196,165,0.18) 0%, transparent 70%)",
               pointerEvents: "none",
             }} />
             <div>
@@ -78,7 +78,7 @@ export default function WhyKipWay() {
                 { val: "0", label: "Inscription" },
               ].map((s) => (
                 <div key={s.label}>
-                  <div style={{ fontFamily: "var(--font-nunito, 'Nunito'), sans-serif", fontWeight: 900, fontSize: "22px", color: "#E8644A" }}>{s.val}</div>
+                  <div style={{ fontFamily: "var(--font-nunito, 'Nunito'), sans-serif", fontWeight: 900, fontSize: "22px", color: "#2EC4A5" }}>{s.val}</div>
                   <div style={{ fontSize: "12px", color: "rgba(255,255,255,0.4)", marginTop: "2px" }}>{s.label}</div>
                 </div>
               ))}
@@ -97,12 +97,12 @@ export default function WhyKipWay() {
           }}>
             <div style={{
               width: "44px", height: "44px", borderRadius: "12px",
-              background: "rgba(111,168,192,0.12)",
-              border: "1px solid rgba(111,168,192,0.25)",
+              background: "rgba(45,74,112,0.12)",
+              border: "1px solid rgba(45,74,112,0.25)",
               display: "flex", alignItems: "center", justifyContent: "center",
               fontSize: "20px",
             }}>📱</div>
-            <div style={{ fontFamily: "var(--font-nunito, 'Nunito'), sans-serif", fontWeight: 800, fontSize: "16px", color: "#1E1E2E" }}>
+            <div style={{ fontFamily: "var(--font-nunito, 'Nunito'), sans-serif", fontWeight: 800, fontSize: "16px", color: "#1B2D4B" }}>
               Aucune app à installer
             </div>
             <div style={{ fontSize: "13px", color: "#6B7280", lineHeight: 1.6 }}>
@@ -114,7 +114,7 @@ export default function WhyKipWay() {
           <div style={{
             gridColumn: "3 / 4",
             gridRow: "2 / 3",
-            background: "#E8644A",
+            background: "#2EC4A5",
             borderRadius: "20px",
             padding: "28px",
             display: "flex", flexDirection: "column", gap: "10px",
@@ -145,12 +145,12 @@ export default function WhyKipWay() {
           }}>
             <div style={{
               width: "44px", height: "44px", borderRadius: "12px",
-              background: "rgba(255,209,102,0.15)",
-              border: "1px solid rgba(255,209,102,0.3)",
+              background: "rgba(240,210,100,0.15)",
+              border: "1px solid rgba(240,210,100,0.3)",
               display: "flex", alignItems: "center", justifyContent: "center",
               fontSize: "20px",
             }}>🗺️</div>
-            <div style={{ fontFamily: "var(--font-nunito, 'Nunito'), sans-serif", fontWeight: 800, fontSize: "16px", color: "#1E1E2E" }}>
+            <div style={{ fontFamily: "var(--font-nunito, 'Nunito'), sans-serif", fontWeight: 800, fontSize: "16px", color: "#1B2D4B" }}>
               Détour calculé à la minute
             </div>
             <div style={{ fontSize: "13px", color: "#6B7280", lineHeight: 1.6 }}>
@@ -175,7 +175,7 @@ export default function WhyKipWay() {
               display: "flex", alignItems: "center", justifyContent: "center",
               fontSize: "20px",
             }}>💶</div>
-            <div style={{ fontFamily: "var(--font-nunito, 'Nunito'), sans-serif", fontWeight: 800, fontSize: "16px", color: "#1E1E2E" }}>
+            <div style={{ fontFamily: "var(--font-nunito, 'Nunito'), sans-serif", fontWeight: 800, fontSize: "16px", color: "#1B2D4B" }}>
               Prix transparents
             </div>
             <div style={{ fontSize: "13px", color: "#6B7280", lineHeight: 1.6 }}>
@@ -200,7 +200,7 @@ export default function WhyKipWay() {
               display: "flex", alignItems: "center", justifyContent: "center",
               fontSize: "20px",
             }}>🔓</div>
-            <div style={{ fontFamily: "var(--font-nunito, 'Nunito'), sans-serif", fontWeight: 800, fontSize: "16px", color: "#1E1E2E" }}>
+            <div style={{ fontFamily: "var(--font-nunito, 'Nunito'), sans-serif", fontWeight: 800, fontSize: "16px", color: "#1B2D4B" }}>
               Sans compte, sans e-mail
             </div>
             <div style={{ fontSize: "13px", color: "#6B7280", lineHeight: 1.6 }}>

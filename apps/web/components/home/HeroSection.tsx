@@ -21,7 +21,7 @@ export default function HeroSection() {
         display: "flex",
         alignItems: "center",
         overflow: "hidden",
-        background: "linear-gradient(160deg, #FFF5F2 0%, #F0F9FF 50%, #F0FFF8 100%)",
+        background: "linear-gradient(160deg, #EDFAF6 0%, #F0F9FF 50%, #F0FFF8 100%)",
       }}
     >
       {/* Decorative blobs */}
@@ -33,7 +33,7 @@ export default function HeroSection() {
           width: "500px",
           height: "500px",
           borderRadius: "50%",
-          background: "radial-gradient(circle, rgba(255,98,64,0.12) 0%, transparent 70%)",
+          background: "radial-gradient(circle, rgba(46,196,165,0.12) 0%, transparent 70%)",
           pointerEvents: "none",
         }}
       />
@@ -68,7 +68,7 @@ export default function HeroSection() {
           position: "absolute",
           inset: 0,
           backgroundImage: `
-            radial-gradient(circle at 20% 80%, rgba(255,98,64,0.05) 0%, transparent 50%),
+            radial-gradient(circle at 20% 80%, rgba(46,196,165,0.05) 0%, transparent 50%),
             radial-gradient(circle at 80% 20%, rgba(0,180,216,0.05) 0%, transparent 50%)
           `,
           pointerEvents: "none",
@@ -97,7 +97,7 @@ export default function HeroSection() {
               display: "inline-flex",
               alignItems: "center",
               gap: "6px",
-              backgroundColor: "rgba(255, 98, 64, 0.1)",
+              backgroundColor: "rgba(46, 196, 165, 0.1)",
               color: "var(--brand)",
               borderRadius: "100px",
               padding: "6px 14px",
@@ -125,7 +125,7 @@ export default function HeroSection() {
             Trouvez l'hôtel parfait{" "}
             <span
               style={{
-                background: "linear-gradient(135deg, #FF6240, #FF8A6E)",
+                background: "linear-gradient(135deg, #2EC4A5, #72D6BE)",
                 WebkitBackgroundClip: "text",
                 WebkitTextFillColor: "transparent",
                 backgroundClip: "text",
@@ -157,7 +157,7 @@ export default function HeroSection() {
               backgroundColor: "white",
               borderRadius: "20px",
               padding: "8px",
-              boxShadow: "0 8px 40px rgba(26, 26, 46, 0.12), 0 2px 8px rgba(26,26,46,0.06)",
+              boxShadow: "0 8px 40px rgba(27, 45, 75, 0.12), 0 2px 8px rgba(27,45,75,0.06)",
               display: "flex",
               flexDirection: "column",
               gap: "4px",
@@ -179,7 +179,7 @@ export default function HeroSection() {
                   width: "32px",
                   height: "32px",
                   borderRadius: "8px",
-                  backgroundColor: "rgba(255, 98, 64, 0.1)",
+                  backgroundColor: "rgba(46, 196, 165, 0.1)",
                   display: "flex",
                   alignItems: "center",
                   justifyContent: "center",
@@ -218,7 +218,7 @@ export default function HeroSection() {
                 style={{
                   width: "1px",
                   height: "20px",
-                  background: "repeating-linear-gradient(to bottom, rgba(26,26,46,0.15) 0px, rgba(26,26,46,0.15) 4px, transparent 4px, transparent 8px)",
+                  background: "repeating-linear-gradient(to bottom, rgba(27,45,75,0.15) 0px, rgba(27,45,75,0.15) 4px, transparent 4px, transparent 8px)",
                 }}
               />
               <span
@@ -283,7 +283,7 @@ export default function HeroSection() {
                 alignItems: "center",
                 justifyContent: "center",
                 gap: "8px",
-                background: "linear-gradient(135deg, #FF6240, #FF8A6E)",
+                background: "linear-gradient(135deg, #2EC4A5, #72D6BE)",
                 color: "white",
                 border: "none",
                 borderRadius: "14px",
@@ -292,17 +292,17 @@ export default function HeroSection() {
                 fontWeight: 800,
                 fontSize: "16px",
                 cursor: "pointer",
-                boxShadow: "0 4px 16px rgba(255, 98, 64, 0.35)",
+                boxShadow: "0 4px 16px rgba(46, 196, 165, 0.35)",
                 transition: "transform 0.2s, box-shadow 0.2s",
                 marginTop: "4px",
               }}
               onMouseEnter={(e) => {
                 (e.currentTarget as HTMLElement).style.transform = "translateY(-1px)";
-                (e.currentTarget as HTMLElement).style.boxShadow = "0 8px 24px rgba(255,98,64,0.45)";
+                (e.currentTarget as HTMLElement).style.boxShadow = "0 8px 24px rgba(46,196,165,0.45)";
               }}
               onMouseLeave={(e) => {
                 (e.currentTarget as HTMLElement).style.transform = "translateY(0)";
-                (e.currentTarget as HTMLElement).style.boxShadow = "0 4px 16px rgba(255,98,64,0.35)";
+                (e.currentTarget as HTMLElement).style.boxShadow = "0 4px 16px rgba(46,196,165,0.35)";
               }}
             >
               <Search size={18} />
@@ -321,7 +321,7 @@ export default function HeroSection() {
             }}
           >
             <div style={{ display: "flex" }}>
-              {["#FF6240", "#00B4D8", "#06D6A0", "#FFD166", "#FF6240"].map((color, i) => (
+              {["#2EC4A5", "#00B4D8", "#06D6A0", "#F0D264", "#2EC4A5"].map((color, i) => (
                 <div
                   key={i}
                   style={{
@@ -370,7 +370,7 @@ export default function HeroSection() {
               backgroundColor: "white",
               borderRadius: "24px",
               overflow: "hidden",
-              boxShadow: "0 20px 60px rgba(26, 26, 46, 0.15)",
+              boxShadow: "0 20px 60px rgba(27, 45, 75, 0.15)",
             }}
           >
             {/* Map placeholder */}
@@ -395,7 +395,7 @@ export default function HeroSection() {
                 {/* Route path */}
                 <path
                   d="M 60 200 Q 120 180 160 160 Q 220 130 260 110 Q 320 80 380 60"
-                  stroke="#FF6240"
+                  stroke="#2EC4A5"
                   strokeWidth="4"
                   strokeDasharray="8 4"
                   fill="none"
@@ -403,7 +403,7 @@ export default function HeroSection() {
                 />
                 {/* Hotel markers */}
                 {[
-                  { x: 160, y: 160, color: "#FF6240" },
+                  { x: 160, y: 160, color: "#2EC4A5" },
                   { x: 260, y: 110, color: "#00B4D8" },
                   { x: 340, y: 72, color: "#06D6A0" },
                 ].map((m, i) => (
@@ -414,11 +414,11 @@ export default function HeroSection() {
                   </g>
                 ))}
                 {/* Start */}
-                <circle cx="60" cy="200" r="8" fill="#1A1A2E" />
-                <circle cx="60" cy="200" r="14" fill="#1A1A2E" opacity="0.15" />
+                <circle cx="60" cy="200" r="8" fill="#1B2D4B" />
+                <circle cx="60" cy="200" r="14" fill="#1B2D4B" opacity="0.15" />
                 {/* End */}
-                <circle cx="390" cy="55" r="8" fill="#FF6240" />
-                <circle cx="390" cy="55" r="14" fill="#FF6240" opacity="0.15" />
+                <circle cx="390" cy="55" r="8" fill="#2EC4A5" />
+                <circle cx="390" cy="55" r="14" fill="#2EC4A5" opacity="0.15" />
               </svg>
 
               {/* Distance badge */}
@@ -458,7 +458,7 @@ export default function HeroSection() {
                 24 hôtels trouvés sur votre route
               </p>
               {[
-                { name: "Hôtel Le Dauphiné", price: "89€", rating: "4.7", dist: "0.8 km de la route", color: "#FF6240" },
+                { name: "Hôtel Le Dauphiné", price: "89€", rating: "4.7", dist: "0.8 km de la route", color: "#2EC4A5" },
                 { name: "Résidence du Lac", price: "124€", rating: "4.9", dist: "1.2 km de la route", color: "#00B4D8" },
                 { name: "Auberge des Alpes", price: "67€", rating: "4.5", dist: "2.1 km de la route", color: "#06D6A0" },
               ].map((hotel, i) => (
@@ -514,7 +514,7 @@ export default function HeroSection() {
               backgroundColor: "white",
               borderRadius: "14px",
               padding: "10px 16px",
-              boxShadow: "0 8px 24px rgba(26,26,46,0.12)",
+              boxShadow: "0 8px 24px rgba(27,45,75,0.12)",
               display: "flex",
               alignItems: "center",
               gap: "8px",
@@ -535,7 +535,7 @@ export default function HeroSection() {
               backgroundColor: "white",
               borderRadius: "14px",
               padding: "10px 16px",
-              boxShadow: "0 8px 24px rgba(26,26,46,0.12)",
+              boxShadow: "0 8px 24px rgba(27,45,75,0.12)",
               display: "flex",
               alignItems: "center",
               gap: "8px",

@@ -132,8 +132,8 @@ export default function SpotlightTutorial({ ready }: { ready: boolean }) {
           to   { opacity: 1; transform: scale(1) translateY(0); }
         }
         @keyframes kw-spot-ring {
-          0%, 100% { box-shadow: 0 0 0 0 rgba(232,100,74,0.4); }
-          50%       { box-shadow: 0 0 0 6px rgba(232,100,74,0); }
+          0%, 100% { box-shadow: 0 0 0 0 rgba(46,196,165,0.4); }
+          50%       { box-shadow: 0 0 0 6px rgba(46,196,165,0); }
         }
       `}</style>
 
@@ -164,7 +164,7 @@ export default function SpotlightTutorial({ ready }: { ready: boolean }) {
         left: spotX - 2, top: spotY - 2,
         width: spotW + 4, height: spotH + 4,
         borderRadius: 18,
-        border: "2px solid rgba(232,100,74,0.85)",
+        border: "2px solid rgba(46,196,165,0.85)",
         zIndex: 10000,
         pointerEvents: "none",
         opacity: rect ? 1 : 0,
@@ -209,7 +209,7 @@ export default function SpotlightTutorial({ ready }: { ready: boolean }) {
         {/* Emoji + titre */}
         <div style={{ fontSize: 22, marginBottom: 8 }}>{s.emoji}</div>
         <div style={{
-          fontSize: 15, fontWeight: 800, color: "#1E1E2E", marginBottom: 6,
+          fontSize: 15, fontWeight: 800, color: "#1B2D4B", marginBottom: 6,
           fontFamily: "var(--font-nunito, sans-serif)", lineHeight: 1.3, paddingRight: 20,
         }}>{s.title}</div>
         <div style={{ fontSize: 13, color: "#6B7280", lineHeight: 1.55, marginBottom: 20 }}>{s.body}</div>
@@ -221,7 +221,7 @@ export default function SpotlightTutorial({ ready }: { ready: boolean }) {
             {STEPS.map((_, i) => (
               <div key={i} style={{
                 width: i === step ? 20 : 6, height: 6, borderRadius: 3,
-                background: i === step ? "#E8644A" : "#E5E7EB",
+                background: i === step ? "#2EC4A5" : "#E5E7EB",
                 transition: "width 0.25s, background 0.25s",
               }} />
             ))}
@@ -243,11 +243,11 @@ export default function SpotlightTutorial({ ready }: { ready: boolean }) {
               onClick={next}
               style={{
                 fontSize: 13, fontWeight: 700, color: "#fff",
-                background: "linear-gradient(135deg, #E8644A, #F09070)",
+                background: "linear-gradient(135deg, #2EC4A5, #72D6BE)",
                 border: "none", borderRadius: 12,
                 cursor: "pointer", padding: "9px 20px",
                 fontFamily: "var(--font-nunito, sans-serif)",
-                boxShadow: "0 4px 12px rgba(232,100,74,0.35)",
+                boxShadow: "0 4px 12px rgba(46,196,165,0.35)",
                 whiteSpace: "nowrap",
               }}
             >

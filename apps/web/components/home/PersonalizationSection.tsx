@@ -1,10 +1,10 @@
 "use client";
 
 const FILTERS = [
-  { icon: "💶", label: "Budget maîtrisé", desc: "Filtrez par prix max : < 60 €, < 100 €, < 150 €", color: "#E8644A", angle: -12 },
+  { icon: "💶", label: "Budget maîtrisé", desc: "Filtrez par prix max : < 60 €, < 100 €, < 150 €", color: "#2EC4A5", angle: -12 },
   { icon: "⚡", label: "Borne EV", desc: "Chargez votre voiture pendant votre nuit", color: "#06D6A0", angle: 5 },
-  { icon: "★", label: "Top noté", desc: "Uniquement les hôtels ≥ 4 ou ≥ 4,5 étoiles", color: "#FFD166", angle: -6 },
-  { icon: "↗", label: "Sans détour", desc: "Hôtels à moins de 5 min de votre route", color: "#6FA8C0", angle: 9 },
+  { icon: "★", label: "Top noté", desc: "Uniquement les hôtels ≥ 4 ou ≥ 4,5 étoiles", color: "#F0D264", angle: -6 },
+  { icon: "↗", label: "Sans détour", desc: "Hôtels à moins de 5 min de votre route", color: "#2D4A70", angle: 9 },
   { icon: "🌙", label: "Accueil 24h", desc: "Arrivée à n'importe quelle heure garantie", color: "#A78BFA", angle: -4 },
 ];
 
@@ -19,12 +19,12 @@ function SignpostIllustration() {
       <defs>
         {/* Glow corail pour le pin */}
         <radialGradient id="pinGlow" cx="50%" cy="50%" r="50%">
-          <stop offset="0%" stopColor="#E8644A" stopOpacity="0.5" />
-          <stop offset="100%" stopColor="#E8644A" stopOpacity="0" />
+          <stop offset="0%" stopColor="#2EC4A5" stopOpacity="0.5" />
+          <stop offset="100%" stopColor="#2EC4A5" stopOpacity="0" />
         </radialGradient>
         {/* Texture map en fond */}
         <pattern id="mapGrid" x="0" y="0" width="40" height="40" patternUnits="userSpaceOnUse">
-          <path d="M 40 0 L 0 0 0 40" fill="none" stroke="rgba(111,168,192,0.12)" strokeWidth="0.8"/>
+          <path d="M 40 0 L 0 0 0 40" fill="none" stroke="rgba(45,74,112,0.12)" strokeWidth="0.8"/>
         </pattern>
         {/* Ombre portée panneaux */}
         <filter id="signShadow" x="-10%" y="-10%" width="120%" height="130%">
@@ -32,12 +32,12 @@ function SignpostIllustration() {
         </filter>
         {/* Ombre portée pin */}
         <filter id="pinShadow" x="-30%" y="-20%" width="160%" height="160%">
-          <feDropShadow dx="0" dy="8" stdDeviation="10" floodColor="rgba(232,100,74,0.6)" />
+          <feDropShadow dx="0" dy="8" stdDeviation="10" floodColor="rgba(46,196,165,0.6)" />
         </filter>
         {/* Halo lumineux sol */}
         <radialGradient id="groundGlow" cx="50%" cy="50%" r="50%">
-          <stop offset="0%" stopColor="#E8644A" stopOpacity="0.25" />
-          <stop offset="100%" stopColor="#E8644A" stopOpacity="0" />
+          <stop offset="0%" stopColor="#2EC4A5" stopOpacity="0.25" />
+          <stop offset="100%" stopColor="#2EC4A5" stopOpacity="0" />
         </radialGradient>
       </defs>
 
@@ -45,10 +45,10 @@ function SignpostIllustration() {
       <rect x="0" y="0" width="420" height="520" fill="url(#mapGrid)" />
 
       {/* Routes stylisées en fond */}
-      <path d="M 0 320 Q 100 280 210 300 Q 310 320 420 280" fill="none" stroke="rgba(111,168,192,0.2)" strokeWidth="18" strokeLinecap="round" />
-      <path d="M 0 360 Q 120 340 210 350 Q 300 360 420 330" fill="none" stroke="rgba(111,168,192,0.1)" strokeWidth="10" strokeLinecap="round" />
-      <path d="M 140 0 Q 160 130 210 300" fill="none" stroke="rgba(111,168,192,0.12)" strokeWidth="12" strokeLinecap="round" />
-      <path d="M 280 0 Q 260 150 210 300" fill="none" stroke="rgba(111,168,192,0.08)" strokeWidth="8" strokeLinecap="round" />
+      <path d="M 0 320 Q 100 280 210 300 Q 310 320 420 280" fill="none" stroke="rgba(45,74,112,0.2)" strokeWidth="18" strokeLinecap="round" />
+      <path d="M 0 360 Q 120 340 210 350 Q 300 360 420 330" fill="none" stroke="rgba(45,74,112,0.1)" strokeWidth="10" strokeLinecap="round" />
+      <path d="M 140 0 Q 160 130 210 300" fill="none" stroke="rgba(45,74,112,0.12)" strokeWidth="12" strokeLinecap="round" />
+      <path d="M 280 0 Q 260 150 210 300" fill="none" stroke="rgba(45,74,112,0.08)" strokeWidth="8" strokeLinecap="round" />
 
       {/* Halo au sol */}
       <ellipse cx="210" cy="460" rx="90" ry="24" fill="url(#groundGlow)" />
@@ -68,8 +68,8 @@ function SignpostIllustration() {
 
       {/* Panneau 1 — Budget */}
       <g transform="translate(210, 175) rotate(-12)" filter="url(#signShadow)">
-        <rect x="-130" y="-26" width="175" height="52" rx="6" fill="#E8644A" />
-        <polygon points="-130,-26 -155,0 -130,26" fill="#E8644A" />
+        <rect x="-130" y="-26" width="175" height="52" rx="6" fill="#2EC4A5" />
+        <polygon points="-130,-26 -155,0 -130,26" fill="#2EC4A5" />
         <text x="-100" y="-6" fontFamily="'Segoe UI', system-ui, sans-serif" fontWeight="800" fontSize="13" fill="white">💶 Budget maîtrisé</text>
         <text x="-100" y="12" fontFamily="'Segoe UI', system-ui, sans-serif" fontSize="10" fill="rgba(255,255,255,0.75)">&lt; 60 € / &lt; 100 € / &lt; 150 €</text>
       </g>
@@ -84,16 +84,16 @@ function SignpostIllustration() {
 
       {/* Panneau 3 — Note (gauche) */}
       <g transform="translate(210, 293) rotate(-5)" filter="url(#signShadow)">
-        <rect x="-145" y="-24" width="165" height="48" rx="6" fill="#FFD166" />
-        <polygon points="-145,-24 -170,0 -145,24" fill="#FFD166" />
-        <text x="-115" y="-5" fontFamily="'Segoe UI', system-ui, sans-serif" fontWeight="800" fontSize="13" fill="#1E1E2E">★ Top noté</text>
-        <text x="-115" y="12" fontFamily="'Segoe UI', system-ui, sans-serif" fontSize="10" fill="rgba(30,30,46,0.7)">Uniquement ≥ 4,5 / 5</text>
+        <rect x="-145" y="-24" width="165" height="48" rx="6" fill="#F0D264" />
+        <polygon points="-145,-24 -170,0 -145,24" fill="#F0D264" />
+        <text x="-115" y="-5" fontFamily="'Segoe UI', system-ui, sans-serif" fontWeight="800" fontSize="13" fill="#1B2D4B">★ Top noté</text>
+        <text x="-115" y="12" fontFamily="'Segoe UI', system-ui, sans-serif" fontSize="10" fill="rgba(27,45,75,0.7)">Uniquement ≥ 4,5 / 5</text>
       </g>
 
       {/* Panneau 4 — Détour (droite) */}
       <g transform="translate(210, 350) rotate(10)" filter="url(#signShadow)">
-        <rect x="-18" y="-24" width="170" height="48" rx="6" fill="#6FA8C0" />
-        <polygon points="152,-24 177,0 152,24" fill="#6FA8C0" />
+        <rect x="-18" y="-24" width="170" height="48" rx="6" fill="#2D4A70" />
+        <polygon points="152,-24 177,0 152,24" fill="#2D4A70" />
         <text x="10" y="-5" fontFamily="'Segoe UI', system-ui, sans-serif" fontWeight="800" fontSize="13" fill="white">↗ Sans détour</text>
         <text x="10" y="12" fontFamily="'Segoe UI', system-ui, sans-serif" fontSize="10" fill="rgba(255,255,255,0.75)">≤ 5 min de votre route</text>
       </g>
@@ -114,7 +114,7 @@ function SignpostIllustration() {
       <g transform="translate(210, 97)" filter="url(#pinShadow)">
         <path
           d="M 0,46 C -5,36 -36,22 -36,-10 A 36,36 0 1,1 36,-10 C 36,22 5,36 0,46 Z"
-          fill="#E8644A"
+          fill="#2EC4A5"
           stroke="white"
           strokeWidth="5"
           strokeLinejoin="round"
@@ -130,7 +130,7 @@ function SignpostIllustration() {
         {/* Point blanc central */}
         <circle cx="0" cy="-10" r="14" fill="white" />
         {/* K initial */}
-        <text x="0" y="-5" textAnchor="middle" fontFamily="'Segoe UI', system-ui, sans-serif" fontWeight="900" fontSize="14" fill="#E8644A">K</text>
+        <text x="0" y="-5" textAnchor="middle" fontFamily="'Segoe UI', system-ui, sans-serif" fontWeight="900" fontSize="14" fill="#2EC4A5">K</text>
       </g>
     </svg>
   );
@@ -152,7 +152,7 @@ export default function PersonalizationSection() {
             width: i % 2 === 0 ? "3px" : "5px",
             height: i % 2 === 0 ? "3px" : "5px",
             borderRadius: "50%",
-            background: i % 3 === 0 ? "#E8644A" : i % 3 === 1 ? "#6FA8C0" : "#06D6A0",
+            background: i % 3 === 0 ? "#2EC4A5" : i % 3 === 1 ? "#2D4A70" : "#06D6A0",
             opacity: 0.35,
             filter: "blur(1px)",
           }} />
@@ -189,7 +189,7 @@ export default function PersonalizationSection() {
           }}>
             Votre recherche,{" "}
             <span style={{
-              background: "linear-gradient(90deg, #E8644A, #F09070)",
+              background: "linear-gradient(90deg, #2EC4A5, #72D6BE)",
               WebkitBackgroundClip: "text",
               WebkitTextFillColor: "transparent",
               backgroundClip: "text",
@@ -211,10 +211,10 @@ export default function PersonalizationSection() {
           {/* Feature list */}
           <div style={{ display: "flex", flexDirection: "column", gap: "12px" }}>
             {[
-              { icon: "💶", label: "Fourchette de prix", detail: "Affichez uniquement les hôtels dans votre budget", color: "#E8644A" },
+              { icon: "💶", label: "Fourchette de prix", detail: "Affichez uniquement les hôtels dans votre budget", color: "#2EC4A5" },
               { icon: "⚡", label: "Borne de recharge EV", detail: "Filtrez les établissements équipés pour voitures électriques", color: "#06D6A0" },
-              { icon: "🕐", label: "Heure de check-in", detail: "Masquez les hôtels que vous ne pourrez pas atteindre à temps", color: "#6FA8C0" },
-              { icon: "↗", label: "Détour minimal", detail: "Uniquement les hôtels à moins de X minutes de votre route", color: "#FFD166" },
+              { icon: "🕐", label: "Heure de check-in", detail: "Masquez les hôtels que vous ne pourrez pas atteindre à temps", color: "#2D4A70" },
+              { icon: "↗", label: "Détour minimal", detail: "Uniquement les hôtels à moins de X minutes de votre route", color: "#F0D264" },
               { icon: "★", label: "Note minimale", detail: "Ne gardez que les établissements bien notés", color: "#A78BFA" },
             ].map((f, i) => (
               <div key={i} style={{

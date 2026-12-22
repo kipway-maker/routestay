@@ -12,20 +12,20 @@ interface ButtonProps extends React.ButtonHTMLAttributes<HTMLButtonElement> {
 
 const variantStyles: Record<ButtonVariant, React.CSSProperties> = {
   primary: {
-    background: "linear-gradient(135deg, #FF6240, #FF8A6E)",
+    background: "linear-gradient(135deg, #2EC4A5, #72D6BE)",
     color: "white",
     border: "none",
-    boxShadow: "0 4px 14px rgba(255, 98, 64, 0.3)",
+    boxShadow: "0 4px 14px rgba(46, 196, 165, 0.3)",
   },
   secondary: {
     background: "white",
-    color: "#1A1A2E",
-    border: "1.5px solid rgba(26, 26, 46, 0.12)",
-    boxShadow: "0 2px 8px rgba(26, 26, 46, 0.06)",
+    color: "#1B2D4B",
+    border: "1.5px solid rgba(27, 45, 75, 0.12)",
+    boxShadow: "0 2px 8px rgba(27, 45, 75, 0.06)",
   },
   ghost: {
     background: "transparent",
-    color: "#FF6240",
+    color: "#2EC4A5",
     border: "none",
     boxShadow: "none",
   },
@@ -63,13 +63,13 @@ export function Button({
       }}
       onMouseEnter={(e) => {
         if (variant === "primary") {
-          (e.currentTarget as HTMLElement).style.boxShadow = "0 8px 24px rgba(255,98,64,0.4)";
+          (e.currentTarget as HTMLElement).style.boxShadow = "0 8px 24px rgba(46,196,165,0.4)";
         }
         (e.currentTarget as HTMLElement).style.transform = "translateY(-1px)";
       }}
       onMouseLeave={(e) => {
         if (variant === "primary") {
-          (e.currentTarget as HTMLElement).style.boxShadow = "0 4px 14px rgba(255,98,64,0.3)";
+          (e.currentTarget as HTMLElement).style.boxShadow = "0 4px 14px rgba(46,196,165,0.3)";
         }
         (e.currentTarget as HTMLElement).style.transform = "translateY(0)";
       }}

@@ -18,7 +18,7 @@ function timeToMin(t: string): number {
 // ── Glass pill générique ───────────────────────────────────────
 function GlassPill({
   children, color = "rgba(255,255,255,0.25)", border = "rgba(255,255,255,0.5)",
-  textColor = "#1E1E2E",
+  textColor = "#1B2D4B",
 }: {
   children: React.ReactNode;
   color?: string;
@@ -84,12 +84,12 @@ export default function HotelCard({ hotel, selected, onSelect, estimatedArrival 
         overflow: "hidden",
         cursor: "pointer",
         border: selected
-          ? "1.5px solid rgba(232,100,74,0.7)"
+          ? "1.5px solid rgba(46,196,165,0.7)"
           : isTight
           ? "1.5px solid rgba(245,158,11,0.6)"
           : "1px solid rgba(255,255,255,0.38)",
         boxShadow: selected
-          ? "0 16px 48px rgba(232,100,74,0.30), inset 0 1px 0 rgba(255,255,255,0.5)"
+          ? "0 16px 48px rgba(46,196,165,0.30), inset 0 1px 0 rgba(255,255,255,0.5)"
           : "0 4px 24px rgba(0,0,0,0.07), inset 0 1px 0 rgba(255,255,255,0.45)",
         transform: selected
           ? `perspective(900px) rotateX(${tilt.x * 0.5}deg) rotateY(${tilt.y * 0.5}deg) translateY(-4px) scale(1.02)`
@@ -110,7 +110,7 @@ export default function HotelCard({ hotel, selected, onSelect, estimatedArrival 
 
       {/* ── Barre sélection ── */}
       {selected && (
-        <div style={{ height: "3px", background: "linear-gradient(90deg,#E8644A,#F09070,#6FA8C0)", position: "relative", zIndex: 3 }} />
+        <div style={{ height: "3px", background: "linear-gradient(90deg,#2EC4A5,#72D6BE,#2D4A70)", position: "relative", zIndex: 3 }} />
       )}
 
       {/* ── Photos (carrousel position-based) ── */}
@@ -170,7 +170,7 @@ export default function HotelCard({ hotel, selected, onSelect, estimatedArrival 
             </GlassPill>
           )}
           {!hotel.checkinDeadline && (
-            <GlassPill color="rgba(30,30,46,0.45)" border="rgba(255,255,255,0.3)" textColor="#fff">
+            <GlassPill color="rgba(27,45,75,0.45)" border="rgba(255,255,255,0.3)" textColor="#fff">
               ✦ 24h
             </GlassPill>
           )}
@@ -180,10 +180,10 @@ export default function HotelCard({ hotel, selected, onSelect, estimatedArrival 
         {hotel.pricePerNight && (
           <div style={{
             position: "absolute", bottom: "10px", right: "10px", zIndex: 1,
-            background: selected ? "rgba(232,100,74,0.88)" : "rgba(255,255,255,0.22)",
+            background: selected ? "rgba(46,196,165,0.88)" : "rgba(255,255,255,0.22)",
             backdropFilter: "blur(20px)",
             WebkitBackdropFilter: "blur(20px)",
-            border: selected ? "1px solid rgba(232,100,74,0.6)" : "1px solid rgba(255,255,255,0.55)",
+            border: selected ? "1px solid rgba(46,196,165,0.6)" : "1px solid rgba(255,255,255,0.55)",
             borderRadius: "12px",
             padding: "5px 12px",
             boxShadow: "inset 0 1px 0 rgba(255,255,255,0.5)",
@@ -200,7 +200,7 @@ export default function HotelCard({ hotel, selected, onSelect, estimatedArrival 
 
         {/* Nom */}
         <div style={{
-          fontSize: "14px", fontWeight: 800, color: "#1E1E2E",
+          fontSize: "14px", fontWeight: 800, color: "#1B2D4B",
           marginBottom: "3px", whiteSpace: "nowrap",
           overflow: "hidden", textOverflow: "ellipsis",
           fontFamily: "var(--font-nunito), sans-serif",
@@ -210,11 +210,11 @@ export default function HotelCard({ hotel, selected, onSelect, estimatedArrival 
 
         {/* Ville + note */}
         <div style={{ display: "flex", alignItems: "center", gap: "6px", marginBottom: "10px" }}>
-          <span style={{ fontSize: "11px", color: "rgba(30,30,46,0.55)", fontWeight: 500 }}>
+          <span style={{ fontSize: "11px", color: "rgba(27,45,75,0.55)", fontWeight: 500 }}>
             📍 {hotel.city}
           </span>
           {hotel.rating && (
-            <GlassPill color="rgba(255,209,102,0.22)" border="rgba(255,209,102,0.45)" textColor="#A07000">
+            <GlassPill color="rgba(240,210,100,0.22)" border="rgba(240,210,100,0.45)" textColor="#A07000">
               ★ {hotel.rating}
             </GlassPill>
           )}
@@ -222,7 +222,7 @@ export default function HotelCard({ hotel, selected, onSelect, estimatedArrival 
 
         {/* Badges détour + EV */}
         <div style={{ display: "flex", gap: "6px", flexWrap: "wrap", marginBottom: "8px" }}>
-          <GlassPill color="rgba(111,168,192,0.20)" border="rgba(111,168,192,0.45)" textColor="#2A7090">
+          <GlassPill color="rgba(45,74,112,0.20)" border="rgba(45,74,112,0.45)" textColor="#2A7090">
             {hotel.detourMinutes === 0 ? "🛣 Sur la route" : `↗ +${hotel.detourMinutes} min`}
           </GlassPill>
           {hotel.hasEVCharger && (
@@ -251,8 +251,8 @@ export default function HotelCard({ hotel, selected, onSelect, estimatedArrival 
             borderRadius: "10px", padding: "5px 10px",
             boxShadow: "inset 0 1px 0 rgba(255,255,255,0.5)",
           }}>
-            <span style={{ fontSize: "11px", color: "rgba(30,30,46,0.6)" }}>
-              Check-in max <strong style={{ color: "#1E1E2E" }}>{hotel.checkinDeadline}</strong>
+            <span style={{ fontSize: "11px", color: "rgba(27,45,75,0.6)" }}>
+              Check-in max <strong style={{ color: "#1B2D4B" }}>{hotel.checkinDeadline}</strong>
             </span>
             {estimatedArrival && (
               <span style={{
@@ -269,10 +269,10 @@ export default function HotelCard({ hotel, selected, onSelect, estimatedArrival 
         {hotel.pricePerNight && (
           <div style={{ marginTop: "9px", display: "flex", alignItems: "baseline", gap: "4px" }}>
             <span style={{
-              fontSize: "16px", fontWeight: 900, color: "#1E1E2E",
+              fontSize: "16px", fontWeight: 900, color: "#1B2D4B",
               fontFamily: "var(--font-nunito), sans-serif",
             }}>{hotel.pricePerNight} €</span>
-            <span style={{ fontSize: "11px", color: "rgba(30,30,46,0.45)", fontWeight: 500 }}>/ nuit</span>
+            <span style={{ fontSize: "11px", color: "rgba(27,45,75,0.45)", fontWeight: 500 }}>/ nuit</span>
           </div>
         )}
       </div>

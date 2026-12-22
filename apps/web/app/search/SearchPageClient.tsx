@@ -5,6 +5,7 @@ import { useRouter, useSearchParams } from "next/navigation";
 import nextDynamic from "next/dynamic";
 import Link from "next/link";
 import SearchBar from "@/components/SearchBar";
+import Logo from "@/components/Logo";
 import HotelCard from "@/components/HotelCard";
 import { Filters, DEFAULT_FILTERS } from "@/components/FilterBar";
 import FilterModal from "@/components/FilterModal";
@@ -111,12 +112,12 @@ function CarLoader({ label = "Recherche en cours…" }: { label?: string }) {
               Habitacle : parebrise avant incliné vers la droite/avant */}
           <svg width="80" height="36" viewBox="0 0 80 36" fill="none" xmlns="http://www.w3.org/2000/svg">
             {/* Carrosserie basse */}
-            <path d="M6 20 Q6 18 8 18 L72 18 Q76 18 76 22 L76 30 Q76 32 74 32 L8 32 Q6 32 6 30 Z" fill="#D4563E"/>
+            <path d="M6 20 Q6 18 8 18 L72 18 Q76 18 76 22 L76 30 Q76 32 74 32 L8 32 Q6 32 6 30 Z" fill="#22A88C"/>
             {/* Habitacle —
                 Arrière (gauche) vertical : de x=16,y=18 monte à x=20,y=7
                 Toit plat de x=20 à x=52
                 Parebrise avant (droite) incliné vers l'avant : de x=52,y=7 descend à x=64,y=18 */}
-            <path d="M16 18 L22 7 L52 7 L64 18 Z" fill="#E8644A"/>
+            <path d="M16 18 L22 7 L52 7 L64 18 Z" fill="#2EC4A5"/>
             {/* Vitre arrière (gauche, petite) */}
             <path d="M18 17 L23 8 L30 8 L30 17 Z" fill="rgba(255,255,255,0.28)"/>
             {/* Vitre avant (droite, grande) */}
@@ -132,7 +133,7 @@ function CarLoader({ label = "Recherche en cours…" }: { label?: string }) {
             <rect x="4" y="22" width="4" height="5" rx="1.5" fill="rgba(200,30,30,0.85)"/>
             {/* Roue avant (droite, x≈58) */}
             <g style={{ transformOrigin: "59px 32px", animation: "kw-wheel 0.35s linear infinite" }}>
-              <circle cx="59" cy="32" r="7" fill="#1E1E2E"/>
+              <circle cx="59" cy="32" r="7" fill="#1B2D4B"/>
               <circle cx="59" cy="32" r="4.5" fill="#374151"/>
               <circle cx="59" cy="32" r="2" fill="#6B7280"/>
               <line x1="59" y1="26.5" x2="59" y2="37.5" stroke="#9CA3AF" strokeWidth="1.2"/>
@@ -140,7 +141,7 @@ function CarLoader({ label = "Recherche en cours…" }: { label?: string }) {
             </g>
             {/* Roue arrière (gauche, x≈21) */}
             <g style={{ transformOrigin: "21px 32px", animation: "kw-wheel 0.35s linear infinite" }}>
-              <circle cx="21" cy="32" r="7" fill="#1E1E2E"/>
+              <circle cx="21" cy="32" r="7" fill="#1B2D4B"/>
               <circle cx="21" cy="32" r="4.5" fill="#374151"/>
               <circle cx="21" cy="32" r="2" fill="#6B7280"/>
               <line x1="21" y1="26.5" x2="21" y2="37.5" stroke="#9CA3AF" strokeWidth="1.2"/>
@@ -420,8 +421,8 @@ if (filterReception24h)
         100% { transform: scale(2.8); opacity: 0; }
       }
       @keyframes kw-pin-pulse {
-        0%, 100% { box-shadow: 0 0 0 3px rgba(232,100,74,0.25); }
-        50%       { box-shadow: 0 0 0 8px rgba(232,100,74,0.0); }
+        0%, 100% { box-shadow: 0 0 0 3px rgba(46,196,165,0.25); }
+        50%       { box-shadow: 0 0 0 8px rgba(46,196,165,0.0); }
       }
     `}</style>
     <div ref={containerRef} style={{
@@ -453,12 +454,11 @@ if (filterReception24h)
           overflow: "visible",
         }}>
           {/* Gradient top border */}
-          <div style={{ position: "absolute", top: 0, left: 0, right: 0, height: "3px", background: "linear-gradient(90deg, #E8644A, #F09070, #6FA8C0)" }} />
+          <div style={{ position: "absolute", top: 0, left: 0, right: 0, height: "3px", background: "linear-gradient(90deg, #2EC4A5, #72D6BE, #2D4A70)" }} />
 
 
           <Link href="/" style={{ textDecoration: "none", flexShrink: 0, position: "relative", zIndex: 3 }}>
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src="/logo-kipway-v3.png" alt="KipWay" style={{ height: "88px", width: "auto" }} />
+            <Logo size={48} />
           </Link>
 
           {/* z-index: 2 → l'input est AU-DESSUS du ruban mais le ruban passe derrière */}
@@ -481,14 +481,14 @@ if (filterReception24h)
             {/* Label section — hiérarchie principale */}
             <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginBottom: "10px", gap: 8 }}>
               <div style={{ display: "flex", alignItems: "center", gap: "7px", flexShrink: 0 }}>
-                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#E8644A" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#2EC4A5" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
                   <path d="M3 12h18M12 3l9 9-9 9"/>
                 </svg>
-                <span style={{ fontSize: "13px", fontWeight: 800, color: "#1E1E2E", letterSpacing: "0.01em", fontFamily: "var(--font-nunito), sans-serif" }}>
+                <span style={{ fontSize: "13px", fontWeight: 800, color: "#1B2D4B", letterSpacing: "0.01em", fontFamily: "var(--font-nunito), sans-serif" }}>
                   Votre étape
                 </span>
                 {stopPct !== null && !hotelLoading && (
-                  <span style={{ fontSize: "12px", fontWeight: 600, color: "#E8644A" }}>
+                  <span style={{ fontSize: "12px", fontWeight: 600, color: "#2EC4A5" }}>
                     — {getTimeAtPct(stopPct)}
                   </span>
                 )}
@@ -499,9 +499,9 @@ if (filterReception24h)
                 <span style={{
                   display: "inline-flex", alignItems: "center", gap: "6px",
                   fontSize: "13px", fontWeight: 700,
-                  color: "#E8644A",
-                  background: "rgba(232,100,74,0.08)",
-                  border: "1px solid rgba(232,100,74,0.20)",
+                  color: "#2EC4A5",
+                  background: "rgba(46,196,165,0.08)",
+                  border: "1px solid rgba(46,196,165,0.20)",
                   borderRadius: "20px",
                   padding: "5px 12px",
                   flexShrink: 1, lineHeight: 1.3,
@@ -521,7 +521,7 @@ if (filterReception24h)
               borderRadius: "18px",
               padding: "16px 20px 14px",
               marginBottom: "12px",
-              border: "1px solid rgba(232,100,74,0.12)",
+              border: "1px solid rgba(46,196,165,0.12)",
               boxShadow: "0 6px 24px rgba(0,0,0,0.05), inset 0 1px 0 rgba(255,255,255,0.8)",
             }}>
               <div style={{ display: "flex", alignItems: "center", gap: "0" }}>
@@ -539,7 +539,7 @@ if (filterReception24h)
                     onChange={(e) => setDepartureTime(e.target.value)}
                     style={{
                       border: "none", background: "transparent", padding: 0,
-                      fontSize: "24px", fontWeight: 800, color: "#1E1E2E",
+                      fontSize: "24px", fontWeight: 800, color: "#1B2D4B",
                       outline: "none", cursor: "pointer", lineHeight: 1,
                       fontFamily: "var(--font-nunito), sans-serif",
                       width: "108px", marginBottom: "2px",
@@ -548,9 +548,9 @@ if (filterReception24h)
                   {/* Date — badge visible cliquable */}
                   <div style={{ display: "flex", alignItems: "center", gap: "4px", position: "relative" }}>
                     <span style={{
-                      fontSize: "11px", fontWeight: 700, color: "#E8644A",
-                      background: "rgba(232,100,74,0.10)",
-                      border: "1px solid rgba(232,100,74,0.25)",
+                      fontSize: "11px", fontWeight: 700, color: "#2EC4A5",
+                      background: "rgba(46,196,165,0.10)",
+                      border: "1px solid rgba(46,196,165,0.25)",
                       borderRadius: "6px", padding: "2px 7px",
                       cursor: "pointer", whiteSpace: "nowrap",
                     }}
@@ -638,7 +638,7 @@ if (filterReception24h)
                     {/* Rail */}
                     <div style={{ position: "absolute", left: 0, right: 0, height: "2px", background: "#E2E8F0", borderRadius: "2px", top: "50%", transform: "translateY(-50%)" }}>
                       {stopPct !== null && (
-                        <div style={{ position: "absolute", left: 0, width: `${stopPct}%`, height: "100%", background: "linear-gradient(to right, #E8644A, #F09070)", borderRadius: "2px" }} />
+                        <div style={{ position: "absolute", left: 0, width: `${stopPct}%`, height: "100%", background: "linear-gradient(to right, #2EC4A5, #72D6BE)", borderRadius: "2px" }} />
                       )}
                     </div>
                     {/* Point départ */}
@@ -652,11 +652,11 @@ if (filterReception24h)
                     {hoverPct !== null && !stopPinHovered && !isDraggingStop.current && (
                       <div style={{ position: "absolute", left: `${hoverPct}%`, transform: "translateX(-50%)", pointerEvents: "none", display: "flex", flexDirection: "column", alignItems: "center", transition: "left 0.04s linear" }}>
                         {hoverCity && (
-                          <div style={{ background: "rgba(26,26,46,0.75)", color: "#fff", fontSize: "10px", fontWeight: 600, padding: "2px 8px", borderRadius: "8px", whiteSpace: "nowrap", backdropFilter: "blur(4px)", WebkitBackdropFilter: "blur(4px)", marginBottom: "2px" }}>
+                          <div style={{ background: "rgba(27,45,75,0.75)", color: "#fff", fontSize: "10px", fontWeight: 600, padding: "2px 8px", borderRadius: "8px", whiteSpace: "nowrap", backdropFilter: "blur(4px)", WebkitBackdropFilter: "blur(4px)", marginBottom: "2px" }}>
                             {hoverCity}
                           </div>
                         )}
-                        <div style={{ background: "#1E1E2E", color: "#fff", fontSize: "11px", fontWeight: 800, padding: "3px 9px", borderRadius: "10px", whiteSpace: "nowrap", boxShadow: "0 3px 10px rgba(0,0,0,0.2)", marginBottom: "3px", fontFamily: "var(--font-nunito), sans-serif" }}>
+                        <div style={{ background: "#1B2D4B", color: "#fff", fontSize: "11px", fontWeight: 800, padding: "3px 9px", borderRadius: "10px", whiteSpace: "nowrap", boxShadow: "0 3px 10px rgba(0,0,0,0.2)", marginBottom: "3px", fontFamily: "var(--font-nunito), sans-serif" }}>
                           {getTimeAtPct(hoverPct)}
                         </div>
                         <div style={{ width: "1.5px", height: "5px", background: "#94A3B8" }} />
@@ -691,10 +691,10 @@ if (filterReception24h)
                             }
                           }}
                           style={{
-                            background: stopPinHovered && !hotelLoading ? "#EF4444" : hotelLoading ? "#9CA3AF" : "#E8644A",
+                            background: stopPinHovered && !hotelLoading ? "#EF4444" : hotelLoading ? "#9CA3AF" : "#2EC4A5",
                             color: "#fff", fontSize: "11px", fontWeight: 800,
                             padding: "4px 10px", borderRadius: "10px", whiteSpace: "nowrap",
-                            boxShadow: stopPinHovered && !hotelLoading ? "0 3px 12px rgba(239,68,68,0.45)" : hotelLoading ? "0 3px 8px rgba(0,0,0,0.15)" : "0 3px 12px rgba(255,98,64,0.45)",
+                            boxShadow: stopPinHovered && !hotelLoading ? "0 3px 12px rgba(239,68,68,0.45)" : hotelLoading ? "0 3px 8px rgba(0,0,0,0.15)" : "0 3px 12px rgba(46,196,165,0.45)",
                             fontFamily: "var(--font-nunito), sans-serif", marginBottom: "2px",
                             transition: "background 0.15s, box-shadow 0.15s",
                             cursor: stopPinHovered ? "pointer" : "grab",
@@ -702,8 +702,8 @@ if (filterReception24h)
                         >
                           {stopPinHovered && !hotelLoading ? "✕ Retirer" : getTimeAtPct(stopPct)}
                         </div>
-                        <div style={{ width: 0, height: 0, borderLeft: "5px solid transparent", borderRight: "5px solid transparent", borderTop: `6px solid ${stopPinHovered && !hotelLoading ? "#EF4444" : hotelLoading ? "#9CA3AF" : "#E8644A"}`, marginBottom: "1px", transition: "border-top-color 0.15s" }} />
-                        <div style={{ width: "10px", height: "10px", borderRadius: "50%", background: hotelLoading ? "#9CA3AF" : "#E8644A", border: "2px solid #fff", boxShadow: "0 0 0 3px rgba(255,98,64,0.25)", transition: "background 0.2s", animation: stopPinPulsing && !hotelLoading ? "kw-pin-pulse 1.4s ease-in-out infinite" : undefined }} />
+                        <div style={{ width: 0, height: 0, borderLeft: "5px solid transparent", borderRight: "5px solid transparent", borderTop: `6px solid ${stopPinHovered && !hotelLoading ? "#EF4444" : hotelLoading ? "#9CA3AF" : "#2EC4A5"}`, marginBottom: "1px", transition: "border-top-color 0.15s" }} />
+                        <div style={{ width: "10px", height: "10px", borderRadius: "50%", background: hotelLoading ? "#9CA3AF" : "#2EC4A5", border: "2px solid #fff", boxShadow: "0 0 0 3px rgba(46,196,165,0.25)", transition: "background 0.2s", animation: stopPinPulsing && !hotelLoading ? "kw-pin-pulse 1.4s ease-in-out infinite" : undefined }} />
                       </div>
                     )}
                   </div>
@@ -716,7 +716,7 @@ if (filterReception24h)
                       {destination.name.split(",")[0]}
                     </span>
                   )}
-                  <span style={{ fontSize: "24px", fontWeight: 800, color: "#E8644A", lineHeight: 1, fontFamily: "var(--font-nunito), sans-serif", marginBottom: "2px" }}>
+                  <span style={{ fontSize: "24px", fontWeight: 800, color: "#2EC4A5", lineHeight: 1, fontFamily: "var(--font-nunito), sans-serif", marginBottom: "2px" }}>
                     {addMinutes(departureTime, routeDurationMin)}
                   </span>
                   <span style={{ fontSize: "10px", fontWeight: 600, color: "#9ca3af", letterSpacing: "0.5px" }}>arrivée estimée</span>
@@ -760,9 +760,9 @@ if (filterReception24h)
                     display: "inline-flex", flexDirection: "column", alignItems: "flex-start",
                     gap: "2px",
                     padding: "10px 20px 10px 16px", borderRadius: "20px",
-                    border: item.active ? "1.5px solid #E8644A" : "1.5px solid rgba(0,0,0,0.10)",
+                    border: item.active ? "1.5px solid #2EC4A5" : "1.5px solid rgba(0,0,0,0.10)",
                     background: item.active
-                      ? "linear-gradient(135deg, #E8644A 0%, #F09070 100%)"
+                      ? "linear-gradient(135deg, #2EC4A5 0%, #72D6BE 100%)"
                       : "rgba(255,255,255,0.80)",
                     backdropFilter: "blur(12px)",
                     WebkitBackdropFilter: "blur(12px)",
@@ -771,7 +771,7 @@ if (filterReception24h)
                     transition: "all 0.18s",
                     whiteSpace: "nowrap",
                     boxShadow: item.active
-                      ? "0 4px 12px rgba(232,100,74,0.30)"
+                      ? "0 4px 12px rgba(46,196,165,0.30)"
                       : "0 1px 4px rgba(0,0,0,0.07)",
                     textAlign: "left",
                   }}
@@ -800,15 +800,15 @@ if (filterReception24h)
                   style={{
                     display: "inline-flex", alignItems: "center", gap: "6px",
                     padding: "10px 18px", borderRadius: "20px",
-                    border: activeFilters > 0 ? "1.5px solid #E8644A" : "1.5px solid rgba(0,0,0,0.10)",
-                    background: activeFilters > 0 ? "#E8644A" : "rgba(255,255,255,0.80)",
+                    border: activeFilters > 0 ? "1.5px solid #2EC4A5" : "1.5px solid rgba(0,0,0,0.10)",
+                    background: activeFilters > 0 ? "#2EC4A5" : "rgba(255,255,255,0.80)",
                     backdropFilter: "blur(12px)",
                     WebkitBackdropFilter: "blur(12px)",
                     color: activeFilters > 0 ? "#FFFFFF" : "#374151",
                     fontSize: "13px", fontWeight: 700, cursor: "pointer",
                     transition: "all 0.18s",
                     whiteSpace: "nowrap",
-                    boxShadow: activeFilters > 0 ? "0 4px 12px rgba(232,100,74,0.30)" : "0 1px 4px rgba(0,0,0,0.07)",
+                    boxShadow: activeFilters > 0 ? "0 4px 12px rgba(46,196,165,0.30)" : "0 1px 4px rgba(0,0,0,0.07)",
                   }}
                 >
                   <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round">
@@ -852,8 +852,8 @@ if (filterReception24h)
         }}>
           {!hotelLoading && hotels.length > 0 ? (
             <div style={{ display: "flex", alignItems: "center", gap: "8px", flexWrap: "wrap" }}>
-            <p style={{ fontSize: "15px", fontWeight: 700, color: "#1E1E2E", fontFamily: "var(--font-nunito)", margin: 0 }}>
-              <span style={{ color: "#E8644A", fontSize: "20px", fontWeight: 900 }}>{filteredHotels.length}</span>{" "}
+            <p style={{ fontSize: "15px", fontWeight: 700, color: "#1B2D4B", fontFamily: "var(--font-nunito)", margin: 0 }}>
+              <span style={{ color: "#2EC4A5", fontSize: "20px", fontWeight: 900 }}>{filteredHotels.length}</span>{" "}
               hôtel{filteredHotels.length !== 1 ? "s" : ""}{stopPct !== null ? ` autour de ${getTimeAtPct(stopPct)}` : ""}
               {filteredHotels.length < hotels.length && (
                 <span style={{ fontSize: "12px", color: "#6B7280", fontWeight: 400 }}>
@@ -874,7 +874,7 @@ if (filterReception24h)
           ) : filteredHotels.length === 0 && hotels.length > 0 ? (
             <div style={{ display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", height: "200px", color: "#6B7280", textAlign: "center" }}>
               <div style={{ fontSize: "36px", marginBottom: "12px" }}>🔍</div>
-              <p style={{ fontSize: "14px", fontWeight: 600, color: "#1E1E2E", marginBottom: "6px" }}>Aucun résultat</p>
+              <p style={{ fontSize: "14px", fontWeight: 600, color: "#1B2D4B", marginBottom: "6px" }}>Aucun résultat</p>
               <p style={{ fontSize: "13px" }}>Essayez d&apos;élargir vos filtres</p>
             </div>
           ) : (
@@ -951,7 +951,7 @@ if (filterReception24h)
             justifyContent: "center", gap: "3px",
             transition: "background 0.15s",
           }}
-          onMouseEnter={(e) => ((e.currentTarget as HTMLDivElement).style.background = "#E8644A")}
+          onMouseEnter={(e) => ((e.currentTarget as HTMLDivElement).style.background = "#2EC4A5")}
           onMouseLeave={(e) => ((e.currentTarget as HTMLDivElement).style.background = "#d1d5db")}
         >
           <span style={{ fontSize: "7px", color: "#fff", lineHeight: 1, marginLeft: "-1px" }}>◀</span>

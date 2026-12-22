@@ -5,8 +5,8 @@ import { Hotel, TrendingDown, MousePointerClick } from "lucide-react";
 const features = [
   {
     icon: Hotel,
-    color: "#FF6240",
-    bgColor: "rgba(255, 98, 64, 0.1)",
+    color: "#2EC4A5",
+    bgColor: "rgba(46, 196, 165, 0.1)",
     title: "Tous les hôtels sur votre route",
     description:
       "Notre algorithme analyse votre trajet kilométrique et référence chaque hôtel dans un rayon de 0 à 30 km de votre parcours. Fini les détours inutiles.",
@@ -109,18 +109,18 @@ export default function FeaturesSection() {
                   backgroundColor: "var(--bg-card)",
                   borderRadius: "24px",
                   padding: "32px",
-                  boxShadow: "0 4px 20px rgba(26, 26, 46, 0.06)",
-                  border: "1px solid rgba(26, 26, 46, 0.05)",
+                  boxShadow: "0 4px 20px rgba(27, 45, 75, 0.06)",
+                  border: "1px solid rgba(27, 45, 75, 0.05)",
                   transition: "transform 0.3s ease, box-shadow 0.3s ease",
                   cursor: "default",
                 }}
                 onMouseEnter={(e) => {
                   (e.currentTarget as HTMLElement).style.transform = "translateY(-4px)";
-                  (e.currentTarget as HTMLElement).style.boxShadow = "0 12px 40px rgba(26,26,46,0.12)";
+                  (e.currentTarget as HTMLElement).style.boxShadow = "0 12px 40px rgba(27,45,75,0.12)";
                 }}
                 onMouseLeave={(e) => {
                   (e.currentTarget as HTMLElement).style.transform = "translateY(0)";
-                  (e.currentTarget as HTMLElement).style.boxShadow = "0 4px 20px rgba(26,26,46,0.06)";
+                  (e.currentTarget as HTMLElement).style.boxShadow = "0 4px 20px rgba(27,45,75,0.06)";
                 }}
               >
                 {/* Icon */}

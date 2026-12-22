@@ -55,7 +55,7 @@ export default function RoutePositionSelector({ originName, destinationName, rou
             left: zone.left,
             width: zone.width,
             height: "100%",
-            background: "linear-gradient(90deg, #FF6240, #FF8A40)",
+            background: "linear-gradient(90deg, #2EC4A5, #72D6BE)",
             borderRadius: "3px",
             transition: "all 0.3s ease",
           }} />
@@ -76,9 +76,9 @@ export default function RoutePositionSelector({ originName, destinationName, rou
               style={{
                 display: "flex", alignItems: "center", gap: "6px",
                 padding: "8px 14px", borderRadius: "20px",
-                background: active ? "#1A1A2E" : "transparent",
+                background: active ? "#1B2D4B" : "transparent",
                 color: active ? "#FFFFFF" : "#6B7280",
-                border: active ? "1.5px solid #1A1A2E" : "1.5px solid #e5e7eb",
+                border: active ? "1.5px solid #1B2D4B" : "1.5px solid #e5e7eb",
                 cursor: "pointer",
               }}
             >

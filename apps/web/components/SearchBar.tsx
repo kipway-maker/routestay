@@ -34,7 +34,7 @@ function Highlight({ text, query }: { text: string; query: string }) {
   return (
     <>
       {text.slice(0, idx)}
-      <strong style={{ color: "#1E1E2E", fontWeight: 700 }}>{text.slice(idx, idx + query.length)}</strong>
+      <strong style={{ color: "#1B2D4B", fontWeight: 700 }}>{text.slice(idx, idx + query.length)}</strong>
       {text.slice(idx + query.length)}
     </>
   );
@@ -81,7 +81,7 @@ function PillDropdown({ dropdown, compact }: { dropdown: DropdownState; compact:
           to   { opacity: 1; transform: translateY(0) scale(1); }
         }
         .suggestion-row { transition: background 0.1s; }
-        .suggestion-row:hover { background: rgba(232,100,74,0.05) !important; }
+        .suggestion-row:hover { background: rgba(46,196,165,0.05) !important; }
       `}</style>
       <div style={{ animation: "dropIn 0.14s ease" }}>
         {dropdown.suggestions.map((s, i) => {
@@ -96,7 +96,7 @@ function PillDropdown({ dropdown, compact }: { dropdown: DropdownState; compact:
                 display: "flex", alignItems: "center",
                 width: "100%", padding: pad,
                 textAlign: "left", border: "none",
-                background: isActive ? "rgba(232,100,74,0.07)" : "transparent",
+                background: isActive ? "rgba(46,196,165,0.07)" : "transparent",
                 cursor: "pointer",
                 borderBottom: i < dropdown.suggestions.length - 1 ? "1px solid rgba(0,0,0,0.05)" : "none",
               }}
@@ -247,7 +247,7 @@ function AddressInput({
         padding: vPad,
         paddingRight: compact ? "18px" : "44px",
         cursor: "text",
-        background: focused ? "rgba(232,100,74,0.03)" : "transparent",
+        background: focused ? "rgba(46,196,165,0.03)" : "transparent",
         transition: "background 0.15s",
         position: "relative",
         borderRadius: "50px",
@@ -291,7 +291,7 @@ function AddressInput({
           border: "none", outline: "none",
           fontSize: compact ? "14px" : "18px",
           fontWeight: 500,
-          color: query ? "#1E1E2E" : "#9CA3AF",
+          color: query ? "#1B2D4B" : "#9CA3AF",
           background: "transparent",
           fontFamily: "var(--font-inter,'Inter'),sans-serif",
           lineHeight: 1.3,
@@ -370,7 +370,7 @@ export default function SearchBar({ onSearch, loading, compact = false }: Search
     padding: compact ? "9px 18px" : "16px 36px",
     borderRadius: "50px",
     border: "none",
-    background: canSearch ? "#E8644A" : "#F3F4F6",
+    background: canSearch ? "#2EC4A5" : "#F3F4F6",
     color: canSearch ? "#FFFFFF" : "#9CA3AF",
     fontSize: compact ? "13px" : "15px",
     fontWeight: 700,
@@ -384,7 +384,7 @@ export default function SearchBar({ onSearch, loading, compact = false }: Search
   const common = { compact, onDropdownChange: setDropdown };
 
   const departIcon = (
-    <svg width="12" height="12" viewBox="0 0 24 24" fill="#E8644A">
+    <svg width="12" height="12" viewBox="0 0 24 24" fill="#2EC4A5">
       <circle cx="12" cy="9" r="4"/><path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7z" opacity=".3"/>
       <circle cx="12" cy="9" r="2.5" fill="white"/>
     </svg>
@@ -405,7 +405,7 @@ export default function SearchBar({ onSearch, loading, compact = false }: Search
       <span style={{ fontSize: "10px", fontWeight: 700, color: "#9CA3AF", letterSpacing: "0.6px", textTransform: "uppercase", marginBottom: "3px", userSelect: "none" }}>
         📅 Date
       </span>
-      <span style={{ fontSize: compact ? "12px" : "14px", fontWeight: 700, color: "#1E1E2E", whiteSpace: "nowrap", userSelect: "none" }}>
+      <span style={{ fontSize: compact ? "12px" : "14px", fontWeight: 700, color: "#1B2D4B", whiteSpace: "nowrap", userSelect: "none" }}>
         {formatDateShort(departureDate)}
       </span>
       <input
@@ -448,8 +448,8 @@ export default function SearchBar({ onSearch, loading, compact = false }: Search
           onClick={() => canSearch && onSearch(origin!, destination!, departureDate)}
           disabled={!canSearch}
           style={btnStyle}
-          onMouseEnter={(e) => { if (canSearch) (e.currentTarget as HTMLElement).style.background = "#D4563C"; }}
-          onMouseLeave={(e) => { if (canSearch) (e.currentTarget as HTMLElement).style.background = "#E8644A"; }}
+          onMouseEnter={(e) => { if (canSearch) (e.currentTarget as HTMLElement).style.background = "#22A88C"; }}
+          onMouseLeave={(e) => { if (canSearch) (e.currentTarget as HTMLElement).style.background = "#2EC4A5"; }}
         >
           {loading ? "Recherche…" : "Voir les hôtels →"}
         </button>

@@ -50,9 +50,9 @@ function PillGroup({ label, options, active, onChange }: {
         return (
           <button key={String(opt.value)} onClick={() => onChange(opt.value)} style={{
             padding: "5px 12px", borderRadius: "20px",
-            border: isActive ? "1.5px solid #FF6240" : "1.5px solid #e5e7eb",
-            background: isActive ? "#FF6240" : "#FFFFFF",
-            color: isActive ? "#FFFFFF" : "#1A1A2E",
+            border: isActive ? "1.5px solid #2EC4A5" : "1.5px solid #e5e7eb",
+            background: isActive ? "#2EC4A5" : "#FFFFFF",
+            color: isActive ? "#FFFFFF" : "#1B2D4B",
             fontSize: "12px", fontWeight: 600, cursor: "pointer",
             whiteSpace: "nowrap", transition: "all 0.15s",
           }}>
@@ -97,11 +97,11 @@ export default function FilterBar({ filters, onChange, totalCount, filteredCount
             <span style={{ fontSize: "11px", fontWeight: 700, color: "#6B7280" }}>0 détour</span>
             <span style={{
               fontSize: "12px", fontWeight: 700,
-              color: isMaxed ? "#6B7280" : "#FF6240",
+              color: isMaxed ? "#6B7280" : "#2EC4A5",
             }}>
               {isMaxed ? "Expérience" : `≤ ${sliderVal} min`}
             </span>
-            <span style={{ fontSize: "11px", fontWeight: 700, color: "#FF6240" }}>Expérience</span>
+            <span style={{ fontSize: "11px", fontWeight: 700, color: "#2EC4A5" }}>Expérience</span>
           </div>
           <div style={{ position: "relative" }}>
             <input
@@ -112,7 +112,7 @@ export default function FilterBar({ filters, onChange, totalCount, filteredCount
                 onChange({ ...filters, maxDetourMin: v >= MAX_DETOUR_MIN ? null : v });
               }}
               style={{
-                width: "100%", accentColor: "#FF6240",
+                width: "100%", accentColor: "#2EC4A5",
                 height: "4px", cursor: "pointer",
               }}
             />
@@ -181,7 +181,7 @@ export default function FilterBar({ filters, onChange, totalCount, filteredCount
                   padding: "5px 12px", borderRadius: "20px",
                   border: active ? `1.5px solid ${meta.color}` : "1.5px solid #e5e7eb",
                   background: active ? meta.color : "#FFFFFF",
-                  color: active ? "#FFFFFF" : isAvailable ? "#1A1A2E" : "#d1d5db",
+                  color: active ? "#FFFFFF" : isAvailable ? "#1B2D4B" : "#d1d5db",
                   fontSize: "12px", fontWeight: 600,
                   cursor: isAvailable ? "pointer" : "not-allowed",
                   whiteSpace: "nowrap", transition: "all 0.15s",
@@ -202,8 +202,8 @@ export default function FilterBar({ filters, onChange, totalCount, filteredCount
               onClick={() => onChange(DEFAULT_FILTERS)}
               style={{
                 padding: "5px 12px", borderRadius: "20px", flexShrink: 0,
-                border: "1.5px solid #FF6240", background: "rgba(255,98,64,0.06)",
-                color: "#FF6240", fontSize: "12px", fontWeight: 600, cursor: "pointer",
+                border: "1.5px solid #2EC4A5", background: "rgba(46,196,165,0.06)",
+                color: "#2EC4A5", fontSize: "12px", fontWeight: 600, cursor: "pointer",
                 whiteSpace: "nowrap",
               }}
             >

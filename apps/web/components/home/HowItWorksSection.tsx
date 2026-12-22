@@ -6,10 +6,10 @@ const steps = [
   {
     number: "01",
     icon: Navigation,
-    color: "#FF6240",
-    bgColor: "rgba(255, 98, 64, 0.1)",
-    gradientFrom: "#FF6240",
-    gradientTo: "#FF8A6E",
+    color: "#2EC4A5",
+    bgColor: "rgba(46, 196, 165, 0.1)",
+    gradientFrom: "#2EC4A5",
+    gradientTo: "#72D6BE",
     title: "Entrez votre itinéraire",
     description:
       "Saisissez votre ville de départ et votre destination. Ajoutez des étapes intermédiaires si besoin. Notre moteur calcule votre trajet optimal en quelques secondes.",
@@ -62,7 +62,7 @@ export default function HowItWorksSection() {
           width: "800px",
           height: "800px",
           borderRadius: "50%",
-          background: "radial-gradient(circle, rgba(255,209,102,0.06) 0%, transparent 60%)",
+          background: "radial-gradient(circle, rgba(240,210,100,0.06) 0%, transparent 60%)",
           pointerEvents: "none",
         }}
       />
@@ -75,7 +75,7 @@ export default function HowItWorksSection() {
               display: "inline-flex",
               alignItems: "center",
               gap: "6px",
-              backgroundColor: "rgba(255, 209, 102, 0.15)",
+              backgroundColor: "rgba(240, 210, 100, 0.15)",
               color: "#B8860B",
               borderRadius: "100px",
               padding: "6px 14px",
@@ -131,7 +131,7 @@ export default function HowItWorksSection() {
               left: "calc(16.66% + 28px)",
               right: "calc(16.66% + 28px)",
               height: "2px",
-              background: "linear-gradient(90deg, #FF6240, #00B4D8, #06D6A0)",
+              background: "linear-gradient(90deg, #2EC4A5, #00B4D8, #06D6A0)",
               borderRadius: "2px",
               zIndex: 0,
             }}
@@ -205,8 +205,8 @@ export default function HowItWorksSection() {
                     backgroundColor: "white",
                     borderRadius: "20px",
                     padding: "28px 24px",
-                    boxShadow: "0 4px 20px rgba(26,26,46,0.07)",
-                    border: "1px solid rgba(26,26,46,0.05)",
+                    boxShadow: "0 4px 20px rgba(27,45,75,0.07)",
+                    border: "1px solid rgba(27,45,75,0.05)",
                     width: "100%",
                   }}
                 >
@@ -271,7 +271,7 @@ export default function HowItWorksSection() {
               display: "inline-flex",
               alignItems: "center",
               gap: "10px",
-              background: "linear-gradient(135deg, #FF6240, #FF8A6E)",
+              background: "linear-gradient(135deg, #2EC4A5, #72D6BE)",
               color: "white",
               borderRadius: "16px",
               padding: "18px 36px",
@@ -279,16 +279,16 @@ export default function HowItWorksSection() {
               fontWeight: 800,
               fontSize: "18px",
               textDecoration: "none",
-              boxShadow: "0 8px 28px rgba(255, 98, 64, 0.35)",
+              boxShadow: "0 8px 28px rgba(46, 196, 165, 0.35)",
               transition: "transform 0.2s, box-shadow 0.2s",
             }}
             onMouseEnter={(e) => {
               (e.currentTarget as HTMLElement).style.transform = "translateY(-2px)";
-              (e.currentTarget as HTMLElement).style.boxShadow = "0 12px 36px rgba(255,98,64,0.45)";
+              (e.currentTarget as HTMLElement).style.boxShadow = "0 12px 36px rgba(46,196,165,0.45)";
             }}
             onMouseLeave={(e) => {
               (e.currentTarget as HTMLElement).style.transform = "translateY(0)";
-              (e.currentTarget as HTMLElement).style.boxShadow = "0 8px 28px rgba(255,98,64,0.35)";
+              (e.currentTarget as HTMLElement).style.boxShadow = "0 8px 28px rgba(46,196,165,0.35)";
             }}
           >
             <Navigation size={20} />

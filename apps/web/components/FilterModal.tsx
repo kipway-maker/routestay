@@ -29,7 +29,7 @@ function buildHistogram(hotels: Hotel[], bins = 24): { counts: number[]; min: nu
 function SectionTitle({ children }: { children: React.ReactNode }) {
   return (
     <h3 style={{
-      fontSize: "16px", fontWeight: 800, color: "#1A1A2E",
+      fontSize: "16px", fontWeight: 800, color: "#1B2D4B",
       marginBottom: "16px", fontFamily: "var(--font-nunito), sans-serif",
     }}>
       {children}
@@ -51,13 +51,13 @@ function RecoTile({ emoji, label, active, onClick }: {
         display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center",
         gap: "8px", width: "110px", height: "90px",
         borderRadius: "14px",
-        border: active ? "2px solid #1A1A2E" : "1.5px solid #e5e7eb",
+        border: active ? "2px solid #1B2D4B" : "1.5px solid #e5e7eb",
         background: active ? "#f8f7f4" : "#fff",
         cursor: "pointer", transition: "all 0.15s",
       }}
     >
       <span style={{ fontSize: "26px" }}>{emoji}</span>
-      <span style={{ fontSize: "12px", fontWeight: 600, color: "#1A1A2E", textAlign: "center" }}>{label}</span>
+      <span style={{ fontSize: "12px", fontWeight: 600, color: "#1B2D4B", textAlign: "center" }}>{label}</span>
     </button>
   );
 }
@@ -68,9 +68,9 @@ function PillBtn({ label, active, onClick }: { label: string; active: boolean; o
       onClick={onClick}
       style={{
         padding: "8px 16px", borderRadius: "24px",
-        border: active ? "2px solid #1A1A2E" : "1.5px solid #e5e7eb",
-        background: active ? "#1A1A2E" : "#fff",
-        color: active ? "#fff" : "#1A1A2E",
+        border: active ? "2px solid #1B2D4B" : "1.5px solid #e5e7eb",
+        background: active ? "#1B2D4B" : "#fff",
+        color: active ? "#fff" : "#1B2D4B",
         fontSize: "13px", fontWeight: 600, cursor: "pointer", transition: "all 0.15s",
       }}
     >
@@ -135,13 +135,13 @@ export default function FilterModal({
               border: "1.5px solid #e5e7eb", background: "none",
               cursor: "pointer", fontSize: "18px", lineHeight: 1,
               display: "flex", alignItems: "center", justifyContent: "center",
-              color: "#1A1A2E",
+              color: "#1B2D4B",
             }}
           >
             ×
           </button>
           <span style={{
-            fontWeight: 800, fontSize: "15px", color: "#1A1A2E",
+            fontWeight: 800, fontSize: "15px", color: "#1B2D4B",
             fontFamily: "var(--font-nunito), sans-serif",
           }}>
             Filtres
@@ -157,9 +157,9 @@ export default function FilterModal({
           <label style={{
             display: "flex", alignItems: "flex-start", gap: "14px",
             cursor: "pointer", padding: "16px",
-            background: filters.maxDetourMin === null ? "rgba(255,98,64,0.05)" : "#F8F7F4",
+            background: filters.maxDetourMin === null ? "rgba(46,196,165,0.05)" : "#F8F7F4",
             borderRadius: "16px",
-            border: filters.maxDetourMin === null ? "1.5px solid rgba(255,98,64,0.2)" : "1.5px solid transparent",
+            border: filters.maxDetourMin === null ? "1.5px solid rgba(46,196,165,0.2)" : "1.5px solid transparent",
             transition: "all 0.15s",
           }}>
             <div style={{ position: "relative", marginTop: "2px", flexShrink: 0 }}>
@@ -170,11 +170,11 @@ export default function FilterModal({
                   ...filters,
                   maxDetourMin: e.target.checked ? null : 5,
                 })}
-                style={{ width: "20px", height: "20px", accentColor: "#FF6240", cursor: "pointer" }}
+                style={{ width: "20px", height: "20px", accentColor: "#2EC4A5", cursor: "pointer" }}
               />
             </div>
             <div>
-              <div style={{ fontSize: "14px", fontWeight: 700, color: "#1A1A2E", marginBottom: "4px" }}>
+              <div style={{ fontSize: "14px", fontWeight: 700, color: "#1B2D4B", marginBottom: "4px" }}>
                 Je suis prêt à faire un détour pour des expériences mémorables
               </div>
               <div style={{ fontSize: "12px", color: "#6B7280", lineHeight: "1.5" }}>
@@ -205,13 +205,13 @@ export default function FilterModal({
                     display: "flex", flexDirection: "column", alignItems: "flex-start",
                     gap: "3px", padding: "12px 14px",
                     borderRadius: "14px",
-                    border: active ? "2px solid #1A1A2E" : "1.5px solid #e5e7eb",
-                    background: active ? "#1A1A2E" : "#fff",
+                    border: active ? "2px solid #1B2D4B" : "1.5px solid #e5e7eb",
+                    background: active ? "#1B2D4B" : "#fff",
                     cursor: "pointer", transition: "all 0.15s", textAlign: "left",
                   }}
                 >
                   <span style={{ fontSize: "16px" }}>{opt.emoji}</span>
-                  <span style={{ fontSize: "13px", fontWeight: 700, color: active ? "#fff" : "#1A1A2E" }}>{opt.label}</span>
+                  <span style={{ fontSize: "13px", fontWeight: 700, color: active ? "#fff" : "#1B2D4B" }}>{opt.label}</span>
                   <span style={{ fontSize: "11px", color: active ? "rgba(255,255,255,0.6)" : "#9CA3AF" }}>{opt.sub}</span>
                 </button>
               );
@@ -270,7 +270,7 @@ export default function FilterModal({
                       width: "10px", height: "10px", borderRadius: "50%",
                       background: meta.color, flexShrink: 0,
                     }}/>
-                    <span style={{ fontSize: "14px", fontWeight: active ? 700 : 500, color: "#1A1A2E" }}>
+                    <span style={{ fontSize: "14px", fontWeight: active ? 700 : 500, color: "#1B2D4B" }}>
                       {meta.label}
                     </span>
                   </div>
@@ -309,15 +309,15 @@ export default function FilterModal({
                   background: "none", border: "none",
                   borderBottom: i < arr.length - 1 ? "1px solid #f3f4f6" : "none",
                   cursor: "pointer", textAlign: "left",
-                  fontSize: "14px", color: "#1A1A2E",
+                  fontSize: "14px", color: "#1B2D4B",
                   fontWeight: filters.sortBy === opt.value ? 700 : 400,
                 }}
               >
                 {opt.label}
                 <div style={{
                   width: "22px", height: "22px", borderRadius: "50%",
-                  border: filters.sortBy === opt.value ? "2px solid #1A1A2E" : "2px solid #e5e7eb",
-                  background: filters.sortBy === opt.value ? "#1A1A2E" : "transparent",
+                  border: filters.sortBy === opt.value ? "2px solid #1B2D4B" : "2px solid #e5e7eb",
+                  background: filters.sortBy === opt.value ? "#1B2D4B" : "transparent",
                   display: "flex", alignItems: "center", justifyContent: "center",
                   fontSize: "10px", color: "#fff", flexShrink: 0,
                   transition: "all 0.15s",
@@ -344,7 +344,7 @@ export default function FilterModal({
               background: "none", border: "none",
               cursor: hasActive ? "pointer" : "default",
               fontSize: "13px", fontWeight: 600,
-              color: hasActive ? "#1A1A2E" : "#9ca3af",
+              color: hasActive ? "#1B2D4B" : "#9ca3af",
               textDecoration: hasActive ? "underline" : "none",
               padding: "8px 0",
             }}
@@ -355,7 +355,7 @@ export default function FilterModal({
             onClick={onClose}
             style={{
               padding: "12px 28px", borderRadius: "12px",
-              border: "none", background: "#1A1A2E",
+              border: "none", background: "#1B2D4B",
               color: "#fff", fontSize: "14px", fontWeight: 700,
               cursor: "pointer", fontFamily: "var(--font-nunito), sans-serif",
             }}

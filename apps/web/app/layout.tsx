@@ -11,10 +11,10 @@ export const metadata: Metadata = {
   description: "Trouvez un hôtel sur votre route en un clic. KipWay calcule votre trajet et affiche tous les hébergements disponibles sur le chemin.",
   icons: {
     icon: [
-      { url: "/favicon-kipway.png", sizes: "32x32", type: "image/png" },
-      { url: "/favicon-kipway.png", sizes: "16x16", type: "image/png" },
+      { url: "/favicon-kipway-v2.png", sizes: "32x32", type: "image/png" },
+      { url: "/favicon-kipway-v2.png", sizes: "16x16", type: "image/png" },
     ],
-    apple: "/favicon-kipway.png",
+    apple: "/favicon-kipway-v2.png",
   },
 };
 

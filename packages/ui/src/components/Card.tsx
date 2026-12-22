@@ -11,9 +11,9 @@ interface CardProps {
 }
 
 const shadowMap = {
-  sm: "0 2px 8px rgba(26, 26, 46, 0.06)",
-  md: "0 4px 20px rgba(26, 26, 46, 0.08)",
-  lg: "0 8px 40px rgba(26, 26, 46, 0.12)",
+  sm: "0 2px 8px rgba(27, 45, 75, 0.06)",
+  md: "0 4px 20px rgba(27, 45, 75, 0.08)",
+  lg: "0 8px 40px rgba(27, 45, 75, 0.12)",
 };
 
 export function Card({
@@ -33,7 +33,7 @@ export function Card({
         borderRadius: radius,
         padding,
         boxShadow: shadowMap[shadow],
-        border: "1px solid rgba(26, 26, 46, 0.05)",
+        border: "1px solid rgba(27, 45, 75, 0.05)",
         transition: hover ? "transform 0.3s ease, box-shadow 0.3s ease" : undefined,
         ...style,
       }}

@@ -58,13 +58,13 @@ export default function HotelPanel({ hotels, loading, selectedHotelId, onSelect 
           fontFamily: "var(--font-nunito), sans-serif",
           fontWeight: 700,
           fontSize: "16px",
-          color: "#1A1A2E",
+          color: "#1B2D4B",
         }}>
           {loading ? (
             "Recherche des hôtels..."
           ) : hotels.length > 0 ? (
             <>
-              <span style={{ color: "#FF6240" }}>{hotels.length}</span> hôtel{hotels.length > 1 ? "s" : ""} trouvé{hotels.length > 1 ? "s" : ""}
+              <span style={{ color: "#2EC4A5" }}>{hotels.length}</span> hôtel{hotels.length > 1 ? "s" : ""} trouvé{hotels.length > 1 ? "s" : ""}
             </>
           ) : (
             "Hôtels sur votre route"
@@ -100,7 +100,7 @@ export default function HotelPanel({ hotels, loading, selectedHotelId, onSelect 
             color: "#6B7280",
           }}>
             <div style={{ fontSize: "48px", marginBottom: "16px" }}>🏨</div>
-            <p style={{ fontSize: "14px", fontWeight: 600, color: "#1A1A2E", marginBottom: "8px" }}>
+            <p style={{ fontSize: "14px", fontWeight: 600, color: "#1B2D4B", marginBottom: "8px" }}>
               Aucun hôtel trouvé
             </p>
             <p style={{ fontSize: "13px", lineHeight: 1.5 }}>

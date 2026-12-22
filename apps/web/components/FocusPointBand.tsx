@@ -27,11 +27,11 @@ function FocusCard({
         background: "rgba(255,255,255,0.55)",
         backdropFilter: "blur(20px)",
         WebkitBackdropFilter: "blur(20px)",
-        border: selected ? "2px solid #FF6240" : "1px solid rgba(255,255,255,0.6)",
+        border: selected ? "2px solid #2EC4A5" : "1px solid rgba(255,255,255,0.6)",
         borderRadius: "18px",
         overflow: "hidden",
         cursor: "pointer",
-        boxShadow: selected ? "0 6px 24px rgba(255,98,64,0.18)" : "0 2px 12px rgba(0,0,0,0.08)",
+        boxShadow: selected ? "0 6px 24px rgba(46,196,165,0.18)" : "0 2px 12px rgba(0,0,0,0.08)",
         transition: "all 0.18s ease",
         transform: selected ? "translateY(-3px)" : "none",
       }}
@@ -61,7 +61,7 @@ function FocusCard({
             position: "absolute", bottom: "8px", right: "8px",
             background: "rgba(255,255,255,0.96)", borderRadius: "8px",
             padding: "3px 9px", fontSize: "13px", fontWeight: 700,
-            color: "#1A1A2E", boxShadow: "0 2px 6px rgba(0,0,0,0.12)",
+            color: "#1B2D4B", boxShadow: "0 2px 6px rgba(0,0,0,0.12)",
           }}>
             {hotel.pricePerNight} €
           </div>
@@ -77,7 +77,7 @@ function FocusCard({
       </div>
       <div style={{ padding: "12px 14px" }}>
         <div style={{
-          fontSize: "13px", fontWeight: 700, color: "#1A1A2E",
+          fontSize: "13px", fontWeight: 700, color: "#1B2D4B",
           whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis",
           fontFamily: "var(--font-nunito), sans-serif", marginBottom: "3px",
         }}>
@@ -86,13 +86,13 @@ function FocusCard({
         <div style={{ fontSize: "11px", color: "#6B7280", marginBottom: "8px" }}>
           {hotel.city}
           {hotel.rating && (
-            <span style={{ marginLeft: "6px" }}>★ <strong style={{ color: "#1A1A2E" }}>{hotel.rating}</strong></span>
+            <span style={{ marginLeft: "6px" }}>★ <strong style={{ color: "#1B2D4B" }}>{hotel.rating}</strong></span>
           )}
         </div>
         <div style={{
           display: "inline-flex", alignItems: "center", gap: "4px",
-          fontSize: "11px", fontWeight: 700, color: "#FF6240",
-          background: "rgba(255,98,64,0.08)",
+          fontSize: "11px", fontWeight: 700, color: "#2EC4A5",
+          background: "rgba(46,196,165,0.08)",
           padding: "3px 8px", borderRadius: "20px",
         }}>
           🎯 {Math.round(distanceToFocusKm * 10) / 10} km
@@ -179,7 +179,7 @@ export default function FocusPointBand({ hotels, selectedHotelId, onSelectHotel 
       flexShrink: 0,
       background: isOpen
         ? focusPoint
-          ? "linear-gradient(135deg, #FFF6F3 0%, #FFFAF7 100%)"
+          ? "linear-gradient(135deg, #EDFAF6 0%, #F6FDFB 100%)"
           : "#FAFAFA"
         : "#FFFFFF",
       transition: "background 0.25s ease",
@@ -199,11 +199,11 @@ export default function FocusPointBand({ hotels, selectedHotelId, onSelectHotel 
         <div style={{
           width: "40px", height: "40px", borderRadius: "12px", flexShrink: 0,
           background: focusPoint
-            ? "linear-gradient(135deg, #FF6240, #FF8A6E)"
-            : "rgba(255,98,64,0.1)",
+            ? "linear-gradient(135deg, #2EC4A5, #72D6BE)"
+            : "rgba(46,196,165,0.1)",
           display: "flex", alignItems: "center", justifyContent: "center",
           fontSize: "18px",
-          boxShadow: focusPoint ? "0 4px 14px rgba(255,98,64,0.3)" : "none",
+          boxShadow: focusPoint ? "0 4px 14px rgba(46,196,165,0.3)" : "none",
           transition: "all 0.2s",
         }}>
           🎯
@@ -212,7 +212,7 @@ export default function FocusPointBand({ hotels, selectedHotelId, onSelectHotel 
         {/* Texte */}
         <div style={{ flex: 1, minWidth: 0 }}>
           <div style={{
-            fontSize: "14px", fontWeight: 800, color: focusPoint ? "#FF6240" : "#1A1A2E",
+            fontSize: "14px", fontWeight: 800, color: focusPoint ? "#2EC4A5" : "#1B2D4B",
             fontFamily: "var(--font-nunito), sans-serif", lineHeight: 1.2,
           }}>
             {focusPoint
@@ -246,11 +246,11 @@ export default function FocusPointBand({ hotels, selectedHotelId, onSelectHotel 
             <div style={{
               display: "flex", alignItems: "center", gap: "10px",
               background: "rgba(255,255,255,0.55)", backdropFilter: "blur(16px)", WebkitBackdropFilter: "blur(16px)",
-              border: inputFocused ? "1.5px solid #FF6240" : "1.5px solid #e5e7eb",
+              border: inputFocused ? "1.5px solid #2EC4A5" : "1.5px solid #e5e7eb",
               borderRadius: "14px",
               padding: "11px 16px",
               boxShadow: inputFocused
-                ? "0 0 0 3px rgba(255,98,64,0.1)"
+                ? "0 0 0 3px rgba(46,196,165,0.1)"
                 : "0 2px 8px rgba(0,0,0,0.06)",
               transition: "all 0.15s",
             }}>
@@ -266,7 +266,7 @@ export default function FocusPointBand({ hotels, selectedHotelId, onSelectHotel 
                 style={{
                   flex: 1, border: "none", outline: "none",
                   fontSize: "14px", fontWeight: 500,
-                  color: "#1A1A2E", background: "transparent",
+                  color: "#1B2D4B", background: "transparent",
                   fontFamily: "var(--font-inter), sans-serif",
                 }}
               />
@@ -305,12 +305,12 @@ export default function FocusPointBand({ hotels, selectedHotelId, onSelectHotel 
                       cursor: "pointer",
                       borderBottom: i < suggestions.length - 1 ? "1px solid #f3f4f6" : "none",
                     }}
-                    onMouseEnter={(e) => ((e.currentTarget as HTMLElement).style.background = "#FFF5F3")}
+                    onMouseEnter={(e) => ((e.currentTarget as HTMLElement).style.background = "#EDFAF6")}
                     onMouseLeave={(e) => ((e.currentTarget as HTMLElement).style.background = "none")}
                   >
                     <span style={{ fontSize: "14px", marginTop: "1px", flexShrink: 0 }}>📍</span>
                     <div>
-                      <div style={{ fontSize: "13px", fontWeight: 600, color: "#1A1A2E" }}>
+                      <div style={{ fontSize: "13px", fontWeight: 600, color: "#1B2D4B" }}>
                         {s.name.split(",")[0]}
                       </div>
                       <div style={{ fontSize: "11px", color: "#9ca3af", marginTop: "1px" }}>
@@ -334,10 +334,10 @@ export default function FocusPointBand({ hotels, selectedHotelId, onSelectHotel 
                   border: "1.5px solid #e5e7eb", background: "rgba(255,255,255,0.55)", backdropFilter: "blur(16px)", WebkitBackdropFilter: "blur(16px)", cursor: "pointer",
                   boxShadow: "0 2px 8px rgba(0,0,0,0.12)",
                   display: "flex", alignItems: "center", justifyContent: "center",
-                  fontSize: "16px", color: "#1A1A2E", transition: "all 0.15s",
+                  fontSize: "16px", color: "#1B2D4B", transition: "all 0.15s",
                 }}
-                onMouseEnter={(e) => { (e.currentTarget as HTMLButtonElement).style.background = "#FF6240"; (e.currentTarget as HTMLButtonElement).style.color = "#fff"; }}
-                onMouseLeave={(e) => { (e.currentTarget as HTMLButtonElement).style.background = "#fff"; (e.currentTarget as HTMLButtonElement).style.color = "#1A1A2E"; }}
+                onMouseEnter={(e) => { (e.currentTarget as HTMLButtonElement).style.background = "#2EC4A5"; (e.currentTarget as HTMLButtonElement).style.color = "#fff"; }}
+                onMouseLeave={(e) => { (e.currentTarget as HTMLButtonElement).style.background = "#fff"; (e.currentTarget as HTMLButtonElement).style.color = "#1B2D4B"; }}
               >‹</button>
 
               <div
@@ -374,10 +374,10 @@ export default function FocusPointBand({ hotels, selectedHotelId, onSelectHotel 
                   border: "1.5px solid #e5e7eb", background: "rgba(255,255,255,0.55)", backdropFilter: "blur(16px)", WebkitBackdropFilter: "blur(16px)", cursor: "pointer",
                   boxShadow: "0 2px 8px rgba(0,0,0,0.12)",
                   display: "flex", alignItems: "center", justifyContent: "center",
-                  fontSize: "16px", color: "#1A1A2E", transition: "all 0.15s",
+                  fontSize: "16px", color: "#1B2D4B", transition: "all 0.15s",
                 }}
-                onMouseEnter={(e) => { (e.currentTarget as HTMLButtonElement).style.background = "#FF6240"; (e.currentTarget as HTMLButtonElement).style.color = "#fff"; }}
-                onMouseLeave={(e) => { (e.currentTarget as HTMLButtonElement).style.background = "#fff"; (e.currentTarget as HTMLButtonElement).style.color = "#1A1A2E"; }}
+                onMouseEnter={(e) => { (e.currentTarget as HTMLButtonElement).style.background = "#2EC4A5"; (e.currentTarget as HTMLButtonElement).style.color = "#fff"; }}
+                onMouseLeave={(e) => { (e.currentTarget as HTMLButtonElement).style.background = "#fff"; (e.currentTarget as HTMLButtonElement).style.color = "#1B2D4B"; }}
               >›</button>
             </div>
           )}
@@ -387,13 +387,13 @@ export default function FocusPointBand({ hotels, selectedHotelId, onSelectHotel 
             <div style={{
               margin: "0 20px",
               padding: "20px",
-              background: "rgba(255,98,64,0.04)",
+              background: "rgba(46,196,165,0.04)",
               borderRadius: "14px",
-              border: "1.5px dashed rgba(255,98,64,0.2)",
+              border: "1.5px dashed rgba(46,196,165,0.2)",
               textAlign: "center",
             }}>
               <div style={{ fontSize: "28px", marginBottom: "8px" }}>🗺️</div>
-              <p style={{ fontSize: "13px", fontWeight: 600, color: "#1A1A2E", marginBottom: "4px" }}>
+              <p style={{ fontSize: "13px", fontWeight: 600, color: "#1B2D4B", marginBottom: "4px" }}>
                 Tapez une ville ou une étape
               </p>
               <p style={{ fontSize: "12px", color: "#9ca3af" }}>

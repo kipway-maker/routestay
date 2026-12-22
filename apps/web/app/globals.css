@@ -1,24 +1,24 @@
 @import "tailwindcss";
 
 @theme {
-  /* Palette KipWay — corail + bleu route */
-  --color-brand: #E8644A;       /* corail logo */
-  --color-road: #6FA8C0;        /* bleu route logo */
-  --color-brand-light: #FF8060; /* corail clair hover */
-  --color-road-light: #A8CEDD;  /* bleu clair */
+  /* Palette KipWay — turquoise + bleu marine + jaune */
+  --color-brand: #2EC4A5;       /* turquoise logo */
+  --color-road: #2D4A70;        /* bleu marine */
+  --color-brand-light: #40C3A4; /* turquoise clair hover */
+  --color-road-light: #A8B4CC;  /* bleu clair */
   --color-mint: #06D6A0;
-  --color-sun: #FFD166;
+  --color-sun: #F0D264;
   --color-bg: #F7F5F2;
   --color-card: #FFFFFF;
-  --color-text: #1E1E2E;
+  --color-text: #1B2D4B;
   --color-muted: #6B7280;
   --font-sans: "Inter", sans-serif;
   --font-display: "Nunito", sans-serif;
   --radius-lg: 16px;
   --radius-md: 12px;
   /* Gradient signature KipWay */
-  --gradient-brand: linear-gradient(135deg, #E8644A 0%, #6FA8C0 100%);
-  --gradient-brand-soft: linear-gradient(135deg, rgba(232,100,74,0.12) 0%, rgba(111,168,192,0.12) 100%);
+  --gradient-brand: linear-gradient(135deg, #2EC4A5 0%, #2D4A70 100%);
+  --gradient-brand-soft: linear-gradient(135deg, rgba(46,196,165,0.12) 0%, rgba(45,74,112,0.12) 100%);
 }
 
 * { box-sizing: border-box; margin: 0; padding: 0; }

@@ -63,10 +63,10 @@ function PinIcon({ name, color }: { name: IconName; color: string }) {
 
 // ── Data ──────────────────────────────────────────────────────
 const STEPS = [
-  { number:"01", icon:"itinerary" as const, color:"#E8644A", title:"Entrez deux villes",           desc:"Une ville de départ, une d'arrivée. La route se calcule en quelques secondes." },
-  { number:"02", icon:"filter"    as const, color:"#6FA8C0", title:"Personnalisez la recherche",   desc:"Budget, borne EV, note, détour. Filtrez jusqu'au bon hôtel." },
-  { number:"03", icon:"map"       as const, color:"#E8644A", title:"Cherchez sur l'itinéraire",    desc:"Cliquez sur votre route pour voir les hôtels à cette étape." },
-  { number:"04", icon:"car"       as const, color:"#6FA8C0", title:"Partez en voyage",             desc:"Réservez en un clic. La route vous attend." },
+  { number:"01", icon:"itinerary" as const, color:"#2EC4A5", title:"Entrez deux villes",           desc:"Une ville de départ, une d'arrivée. La route se calcule en quelques secondes." },
+  { number:"02", icon:"filter"    as const, color:"#2D4A70", title:"Personnalisez la recherche",   desc:"Budget, borne EV, note, détour. Filtrez jusqu'au bon hôtel." },
+  { number:"03", icon:"map"       as const, color:"#2EC4A5", title:"Cherchez sur l'itinéraire",    desc:"Cliquez sur votre route pour voir les hôtels à cette étape." },
+  { number:"04", icon:"car"       as const, color:"#2D4A70", title:"Partez en voyage",             desc:"Réservez en un clic. La route vous attend." },
 ];
 
 const PINS = [
@@ -204,7 +204,7 @@ function PoppyPatch({ x, y }: { x:number; y:number }) {
           <line x1="0" y1="0" x2="0" y2={p.h} stroke="#4A7A30" strokeWidth="1.5" strokeLinecap="round"/>
           {/* 4 pétales arrondis */}
           {[0,90,180,270].map(a => (
-            <ellipse key={a} cx="0" cy={-7} rx="4.5" ry="7.5" fill="#E8644A"
+            <ellipse key={a} cx="0" cy={-7} rx="4.5" ry="7.5" fill="#2EC4A5"
               opacity="0.92" transform={`rotate(${a},0,0)`}/>
           ))}
           <circle cx="0" cy="0" r="3.5" fill="#1A1020" opacity="0.88"/>
@@ -373,14 +373,14 @@ function HotAirBalloon({ x, y }: { x:number; y:number }) {
 
       {/* ─ Enveloppe ─ */}
       {/* Base bleue */}
-      <path d={body} fill="#6FA8C0"/>
+      <path d={body} fill="#2D4A70"/>
 
       {/* Panneaux verticaux clippés */}
       <g clipPath="url(#balloonClip)">
         {/* 3 panneaux coral + 2 jaunes + espaces bleus */}
-        <rect x="-66" y="-74" width="26" height="144" fill="#E8644A" opacity="0.88"/>
+        <rect x="-66" y="-74" width="26" height="144" fill="#2EC4A5" opacity="0.88"/>
         <rect x="-18" y="-74" width="36" height="144" fill="#F5C842" opacity="0.82"/>
-        <rect x=" 40" y="-74" width="26" height="144" fill="#E8644A" opacity="0.88"/>
+        <rect x=" 40" y="-74" width="26" height="144" fill="#2EC4A5" opacity="0.88"/>
         {/* Lisérés entre panneaux */}
         <line x1="-40" y1="-74" x2="-40" y2="70" stroke="rgba(0,0,0,0.08)" strokeWidth="1.2"/>
         <line x1="-18" y1="-74" x2="-18" y2="70" stroke="rgba(0,0,0,0.07)" strokeWidth="1"/>
@@ -427,7 +427,7 @@ function HotAirBalloon({ x, y }: { x:number; y:number }) {
   );
 }
 
-function Car({ x, y, rotation=0, flipX=false, bodyColor="#E8644A", roofColor="#D4583A", bumperColor="#C44428" }: { x:number; y:number; rotation?:number; flipX?:boolean; bodyColor?:string; roofColor?:string; bumperColor?:string }) {
+function Car({ x, y, rotation=0, flipX=false, bodyColor="#2EC4A5", roofColor="#22A88C", bumperColor="#1A876E" }: { x:number; y:number; rotation?:number; flipX?:boolean; bodyColor?:string; roofColor?:string; bumperColor?:string }) {
   return (
     <g transform={`translate(${x},${y}) rotate(${rotation}) scale(${flipX ? -1 : 1},1)`}>
       {/* Ombre */}
@@ -525,9 +525,9 @@ function Cloud({ x, y, s=1, op=0.85 }: { x:number; y:number; s?:number; op?:numb
 function Birds({ x, y, s=1 }: { x:number; y:number; s?:number }) {
   return (
     <g transform={`translate(${x},${y}) scale(${s})`} opacity="0.38">
-      <path d="M 0,0 Q 5,-4 10,0"  fill="none" stroke="#4A6FA0" strokeWidth="1.8" strokeLinecap="round"/>
-      <path d="M 13,3 Q 18,-1 23,3" fill="none" stroke="#4A6FA0" strokeWidth="1.8" strokeLinecap="round"/>
-      <path d="M 5,9 Q 10,5 15,9"  fill="none" stroke="#4A6FA0" strokeWidth="1.3" strokeLinecap="round"/>
+      <path d="M 0,0 Q 5,-4 10,0"  fill="none" stroke="#2D4A70" strokeWidth="1.8" strokeLinecap="round"/>
+      <path d="M 13,3 Q 18,-1 23,3" fill="none" stroke="#2D4A70" strokeWidth="1.8" strokeLinecap="round"/>
+      <path d="M 5,9 Q 10,5 15,9"  fill="none" stroke="#2D4A70" strokeWidth="1.3" strokeLinecap="round"/>
     </g>
   );
 }
@@ -584,11 +584,11 @@ function GrandHotel({ x, y }: { x:number; y:number }) {
       ))}
       {/* Mâts + drapeaux */}
       <line x1="-2" y1="-174" x2="-2" y2="-194" stroke="#B8A070" strokeWidth="1.5"/>
-      <polygon points="-2,-194 18,-188 -2,-182" fill="#E8644A"/>
+      <polygon points="-2,-194 18,-188 -2,-182" fill="#2EC4A5"/>
       <line x1="40" y1="-168" x2="40" y2="-184" stroke="#B8A070" strokeWidth="1.2"/>
-      <polygon points="40,-184 56,-179 40,-174" fill="#6FA8C0"/>
+      <polygon points="40,-184 56,-179 40,-174" fill="#2D4A70"/>
       <line x1="-44" y1="-168" x2="-44" y2="-184" stroke="#B8A070" strokeWidth="1.2"/>
-      <polygon points="-44,-184 -28,-179 -44,-174" fill="#E8644A"/>
+      <polygon points="-44,-184 -28,-179 -44,-174" fill="#2EC4A5"/>
 
       {/* Fenêtres centrales — 4 rangées × 4 */}
       {[0,1,2,3].flatMap(row => [-36,-13,10,33].map(col => (
@@ -642,7 +642,7 @@ function GrandHotel({ x, y }: { x:number; y:number }) {
       {/* Entablement sur colonnes */}
       <rect x="-42" y="-36" width="84" height="6" fill="#D4C4A8" rx="1"/>
       {/* Auvent rayé */}
-      <rect x="-42" y="-38" width="84" height="6" fill="#1E1E2E" rx="1" opacity="0.85"/>
+      <rect x="-42" y="-38" width="84" height="6" fill="#1B2D4B" rx="1" opacity="0.85"/>
       {[0,1,2,3,4,5,6,7,8,9].map(i => (
         <rect key={i} x={-41+i*8.5} y="-38" width="4" height="6" rx="0" fill="#F5C842" opacity="0.7"/>
       ))}
@@ -705,8 +705,8 @@ function SmallHotel({ x, y }: { x:number; y:number }) {
       {/* Bacs à fleurs */}
       <rect x="-17" y="-32" width="13" height="3" rx="1" fill="#7B5533"/>
       <rect x="4"   y="-32" width="13" height="3" rx="1" fill="#7B5533"/>
-      {[...Array(4)].map((_,i) => <circle key={i} cx={-14+i*4} cy="-33" r="2" fill="#E8644A" opacity="0.8"/>)}
-      {[...Array(4)].map((_,i) => <circle key={i} cx={7+i*4}  cy="-33" r="2" fill="#E8644A" opacity="0.8"/>)}
+      {[...Array(4)].map((_,i) => <circle key={i} cx={-14+i*4} cy="-33" r="2" fill="#2EC4A5" opacity="0.8"/>)}
+      {[...Array(4)].map((_,i) => <circle key={i} cx={7+i*4}  cy="-33" r="2" fill="#2EC4A5" opacity="0.8"/>)}
       {/* Porte */}
       <rect x="-6" y="-12" width="12" height="24" rx="1" fill="#9B7B5A"/>
       <circle cx="4" cy="2" r="1.5" fill="#C8A87A"/>
@@ -725,9 +725,9 @@ function Roulotte({ x, y }: { x:number; y:number }) {
     <g transform={`translate(${x},${y})`}>
       <ellipse cx="0" cy="22" rx="42" ry="8" fill="rgba(0,0,0,0.09)"/>
       {/* Corps arrondi */}
-      <rect x="-36" y="-44" width="72" height="66" rx="14" fill="#6FA8C0"/>
+      <rect x="-36" y="-44" width="72" height="66" rx="14" fill="#2D4A70"/>
       {/* Toit bombé */}
-      <rect x="-38" y="-54" width="76" height="18" rx="9" fill="#4A88A0"/>
+      <rect x="-38" y="-54" width="76" height="18" rx="9" fill="#1B2D4B"/>
       {/* Reflet toit */}
       <rect x="-32" y="-52" width="50" height="6" rx="3" fill="rgba(255,255,255,0.14)"/>
       {/* Panneau corps */}
@@ -735,32 +735,32 @@ function Roulotte({ x, y }: { x:number; y:number }) {
       {/* Porte */}
       <rect x="-8" y="-18" width="16" height="40" rx="4" fill="#3A6880"/>
       <rect x="-8" y="-18" width="16" height="18" rx="4" fill="#4A98B0" opacity="0.3"/>
-      <circle cx="5" cy="8" r="2.5" fill="#FFD166"/>
+      <circle cx="5" cy="8" r="2.5" fill="#F0D264"/>
       {/* Fenêtres */}
       <rect x="-30" y="-32" width="17" height="15" rx="3" fill="#B8D9F0" opacity="0.85"/>
-      <line x1="-22" y1="-32" x2="-22" y2="-17" stroke="#4A88A0" strokeWidth="1"/>
-      <line x1="-30" y1="-25" x2="-13" y2="-25" stroke="#4A88A0" strokeWidth="1"/>
+      <line x1="-22" y1="-32" x2="-22" y2="-17" stroke="#1B2D4B" strokeWidth="1"/>
+      <line x1="-30" y1="-25" x2="-13" y2="-25" stroke="#1B2D4B" strokeWidth="1"/>
       <rect x="13"  y="-32" width="17" height="15" rx="3" fill="#B8D9F0" opacity="0.85"/>
-      <line x1="21" y1="-32" x2="21"  y2="-17" stroke="#4A88A0" strokeWidth="1"/>
-      <line x1="13" y1="-25" x2="30"  y2="-25" stroke="#4A88A0" strokeWidth="1"/>
+      <line x1="21" y1="-32" x2="21"  y2="-17" stroke="#1B2D4B" strokeWidth="1"/>
+      <line x1="13" y1="-25" x2="30"  y2="-25" stroke="#1B2D4B" strokeWidth="1"/>
       {/* Marches */}
       <rect x="-6"  y="22" width="12" height="4" rx="1" fill="#3A6880"/>
       <rect x="-8"  y="26" width="16" height="4" rx="1" fill="#306070"/>
       {/* Roues */}
       <circle cx="-22" cy="22" r="13" fill="#2A3848"/>
       <circle cx="-22" cy="22" r="8"  fill="#3A4858"/>
-      <circle cx="-22" cy="22" r="3"  fill="#FFD166"/>
+      <circle cx="-22" cy="22" r="3"  fill="#F0D264"/>
       {[-1,1].flatMap((sx,i) => [-1,1].map((sy,j) => (
         <line key={`sp${i}${j}`} x1={-22} y1={22} x2={-22+sx*8} y2={22+sy*8}
           stroke="#2A3848" strokeWidth="2" opacity="0.5"/>
       )))}
       <circle cx="22"  cy="22" r="13" fill="#2A3848"/>
       <circle cx="22"  cy="22" r="8"  fill="#3A4858"/>
-      <circle cx="22"  cy="22" r="3"  fill="#FFD166"/>
+      <circle cx="22"  cy="22" r="3"  fill="#F0D264"/>
       {/* Détails décoratifs */}
-      <circle cx="-30" cy="-44" r="5" fill="#FFD166" opacity="0.5"/>
-      <circle cx="-22" cy="-50" r="3.5" fill="#FFD166" opacity="0.32"/>
-      <circle cx="28"  cy="-48" r="4" fill="#FFD166" opacity="0.38"/>
+      <circle cx="-30" cy="-44" r="5" fill="#F0D264" opacity="0.5"/>
+      <circle cx="-22" cy="-50" r="3.5" fill="#F0D264" opacity="0.32"/>
+      <circle cx="28"  cy="-48" r="4" fill="#F0D264" opacity="0.38"/>
     </g>
   );
 }
@@ -812,7 +812,7 @@ function StepCard({
       </text>
       {/* Titre */}
       <text x={cx+38} y={cy+22.5}
-        fontFamily="'Nunito',sans-serif" fontWeight="800" fontSize="8" fill="#1E1E2E">
+        fontFamily="'Nunito',sans-serif" fontWeight="800" fontSize="8" fill="#1B2D4B">
         {step.title}
       </text>
     </g>
@@ -843,7 +843,7 @@ export default function TutorialRoute({ hideHeader=false, hideStepCards=false }:
     <section style={{ background:"#D6EEFF", padding:hideHeader?"0":"80px 0 0", overflow:"hidden" }}>
       {!hideHeader && (
         <div style={{ textAlign:"center", marginBottom:"40px", padding:"0 24px" }}>
-          <h2 style={{ fontFamily:"var(--font-nunito),sans-serif", fontWeight:800, fontSize:"clamp(28px,3vw,40px)", color:"#1E1E2E", marginBottom:"12px" }}>
+          <h2 style={{ fontFamily:"var(--font-nunito),sans-serif", fontWeight:800, fontSize:"clamp(28px,3vw,40px)", color:"#1B2D4B", marginBottom:"12px" }}>
             Simple comme bonjour
           </h2>
           <p style={{ fontSize:"16px", color:"#6B7280", maxWidth:"400px", margin:"0 auto" }}>
@@ -856,8 +856,8 @@ export default function TutorialRoute({ hideHeader=false, hideStepCards=false }:
           <defs>
             <linearGradient id="skyGrad" x1="0" y1="0" x2="0" y2="1">
               <stop offset="0%"   stopColor="#D6EEFF"/>
-              <stop offset="58%"  stopColor="#FFE0C8"/>
-              <stop offset="100%" stopColor="#FFD4A8"/>
+              <stop offset="58%"  stopColor="#D1F3EA"/>
+              <stop offset="100%" stopColor="#A7E7D6"/>
             </linearGradient>
             <filter id="crackEdge" x="-10%" y="-10%" width="120%" height="120%">
               <feGaussianBlur stdDeviation="2"/>
@@ -910,7 +910,7 @@ export default function TutorialRoute({ hideHeader=false, hideStepCards=false }:
           <g mask="url(#roadMask)">
             <path d={ROAD_PATH} fill="none" stroke="rgba(160,50,20,0.16)" strokeWidth="34"
               strokeLinecap="round" strokeLinejoin="round" transform="translate(2,5)"/>
-            <path d={ROAD_PATH} fill="none" stroke="#E8644A" strokeWidth="28"
+            <path d={ROAD_PATH} fill="none" stroke="#2EC4A5" strokeWidth="28"
               strokeLinecap="round" strokeLinejoin="round"/>
             <path d={ROAD_PATH} fill="none" stroke="white" strokeWidth="2.5"
               strokeLinecap="round" strokeDasharray="20,15" opacity="0.82"/>
@@ -923,7 +923,7 @@ export default function TutorialRoute({ hideHeader=false, hideStepCards=false }:
           <Convertible x={108} y={840} rotation={270}/>
 
           {/* Voiture bleue — entre étape 3 et 4 */}
-          <Car x={420} y={1148} rotation={10} flipX={true} bodyColor="#6FA8C0" roofColor="#5A90A8" bumperColor="#4A7890"/>
+          <Car x={420} y={1148} rotation={10} flipX={true} bodyColor="#2D4A70" roofColor="#5A90A8" bumperColor="#4A7890"/>
 
           {/* Cards d'étape */}
           {!hideStepCards && PINS.map((pin, i) => (

@@ -9,10 +9,10 @@ const MAPTILER_KEY = process.env.NEXT_PUBLIC_MAPTILER_API_KEY ?? "";
 const MAP_STYLE = `https://api.maptiler.com/maps/019e69f3-cd46-753f-a7c4-d5924682d95e/style.json?key=${MAPTILER_KEY}`;
 
 function createPriceHTML(price: number | null, selected: boolean, hovered = false) {
-  const bg = selected || hovered ? "#E8644A" : "#1E1E2E";
+  const bg = selected || hovered ? "#2EC4A5" : "#1B2D4B";
   const scale = selected ? "scale(1.18)" : hovered ? "scale(1.22)" : "scale(1)";
   const shadow = hovered || selected
-    ? "0 4px 16px rgba(232,100,74,0.45)"
+    ? "0 4px 16px rgba(46,196,165,0.45)"
     : "0 2px 8px rgba(0,0,0,0.25)";
   const label = price ? `${price} €` : "?";
   return `<div style="
@@ -36,30 +36,30 @@ function createStopMarkerHTML(label: string, pulsing: boolean) {
   return `
     <div style="display:flex;flex-direction:column;align-items:center;pointer-events:none;user-select:none">
       <div style="
-        background:#E8644A;color:#fff;
+        background:#2EC4A5;color:#fff;
         font-size:12px;font-weight:800;
         padding:5px 13px;border-radius:10px;
         white-space:nowrap;
-        box-shadow:0 3px 16px rgba(232,100,74,0.55);
+        box-shadow:0 3px 16px rgba(46,196,165,0.55);
         font-family:'Segoe UI',system-ui,-apple-system,sans-serif;
         margin-bottom:3px;
         letter-spacing:0.02em;
       ">${label}</div>
-      <div style="width:0;height:0;border-left:6px solid transparent;border-right:6px solid transparent;border-top:8px solid #E8644A;margin-bottom:2px"></div>
+      <div style="width:0;height:0;border-left:6px solid transparent;border-right:6px solid transparent;border-top:8px solid #2EC4A5;margin-bottom:2px"></div>
       <div style="position:relative;width:14px;height:14px">
         ${pulsing ? `
           <div style="
             position:absolute;inset:-6px;
             border-radius:50%;
-            background:rgba(232,100,74,0.25);
+            background:rgba(46,196,165,0.25);
             animation:kw-pulse 1.6s ease-out infinite;
           "></div>
         ` : ""}
         <div style="
           position:relative;
           width:14px;height:14px;border-radius:50%;
-          background:#E8644A;border:2.5px solid #fff;
-          box-shadow:0 0 0 3px rgba(232,100,74,0.35);
+          background:#2EC4A5;border:2.5px solid #fff;
+          box-shadow:0 0 0 3px rgba(46,196,165,0.35);
         "></div>
       </div>
     </div>
@@ -151,13 +151,13 @@ export default function MapView({
       // Ligne orange principale
       map.addLayer({
         id: "route-line", type: "line", source: "route",
-        paint: { "line-color": "#E8644A", "line-width": 7, "line-opacity": 1 },
+        paint: { "line-color": "#2EC4A5", "line-width": 7, "line-opacity": 1 },
         layout: { "line-cap": "round", "line-join": "round" },
       });
       // Zone de hit invisible — plus large pour faciliter le clic
       map.addLayer({
         id: "route-line-hit", type: "line", source: "route",
-        paint: { "line-color": "#E8644A", "line-width": 28, "line-opacity": 0.001 },
+        paint: { "line-color": "#2EC4A5", "line-width": 28, "line-opacity": 0.001 },
         layout: { "line-cap": "round", "line-join": "round" },
       });
 
@@ -198,7 +198,7 @@ export default function MapView({
           .setLngLat(e.lngLat)
           .setHTML(`
             <div style="
-              background:#1E1E2E;color:#fff;
+              background:#1B2D4B;color:#fff;
               font-size:12px;font-weight:800;
               padding:6px 13px;border-radius:10px;
               white-space:nowrap;
@@ -206,7 +206,7 @@ export default function MapView({
               box-shadow:0 3px 10px rgba(0,0,0,0.3);
               letter-spacing:0.02em;
             ">
-              🛏 Faire étape à <strong style="color:#F09070">${timeLabel}</strong>
+              🛏 Faire étape à <strong style="color:#72D6BE">${timeLabel}</strong>
             </div>
           `)
           .addTo(map);
@@ -270,7 +270,7 @@ export default function MapView({
     if (!map) return;
     if (origin) {
       const el = document.createElement("div");
-      el.style.cssText = "width:14px;height:14px;border-radius:50%;background:#E8644A;border:3px solid #fff;box-shadow:0 2px 6px rgba(0,0,0,0.3)";
+      el.style.cssText = "width:14px;height:14px;border-radius:50%;background:#2EC4A5;border:3px solid #fff;box-shadow:0 2px 6px rgba(0,0,0,0.3)";
       new maplibregl.Marker({ element: el }).setLngLat([origin.lng, origin.lat])
         .setPopup(new maplibregl.Popup({ offset: 20 }).setText(origin.name.split(",")[0]))
         .addTo(map);
@@ -370,14 +370,14 @@ export default function MapView({
           >✕</button>
           <!-- Infos -->
           <div style="padding:12px 14px 14px">
-            <div style="font-weight:800;font-size:14px;color:#1E1E2E;margin-bottom:3px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-family:'Nunito',system-ui,sans-serif">${hotel.name}</div>
+            <div style="font-weight:800;font-size:14px;color:#1B2D4B;margin-bottom:3px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-family:'Nunito',system-ui,sans-serif">${hotel.name}</div>
             <div style="font-size:11px;color:#6B7280;margin-bottom:10px;display:flex;gap:6px;align-items:center">
-              ${hotel.rating ? `<span style="background:rgba(255,209,102,0.22);border:1px solid rgba(255,209,102,0.5);color:#A07000;font-weight:700;padding:1px 7px;border-radius:20px;font-size:11px">★ ${hotel.rating}</span>` : ""}
+              ${hotel.rating ? `<span style="background:rgba(240,210,100,0.22);border:1px solid rgba(240,210,100,0.5);color:#A07000;font-weight:700;padding:1px 7px;border-radius:20px;font-size:11px">★ ${hotel.rating}</span>` : ""}
               <span>${hotel.city}</span>
             </div>
             <div style="display:flex;justify-content:space-between;align-items:center">
-              <span style="font-size:12px;color:#E8644A;font-weight:700;background:rgba(232,100,74,0.10);border:1px solid rgba(232,100,74,0.22);padding:3px 9px;border-radius:20px">${hotel.detourMinutes === 0 ? "🛣 Sur la route" : `↗ +${hotel.detourMinutes} min`}</span>
-              <button onclick="window.__kipwayExpand('${hotel.id}')" style="padding:7px 16px;border-radius:20px;background:linear-gradient(135deg,#E8644A,#F09070);color:#fff;border:none;font-size:12px;font-weight:700;cursor:pointer;box-shadow:0 3px 10px rgba(232,100,74,0.4)">Voir →</button>
+              <span style="font-size:12px;color:#2EC4A5;font-weight:700;background:rgba(46,196,165,0.10);border:1px solid rgba(46,196,165,0.22);padding:3px 9px;border-radius:20px">${hotel.detourMinutes === 0 ? "🛣 Sur la route" : `↗ +${hotel.detourMinutes} min`}</span>
+              <button onclick="window.__kipwayExpand('${hotel.id}')" style="padding:7px 16px;border-radius:20px;background:linear-gradient(135deg,#2EC4A5,#72D6BE);color:#fff;border:none;font-size:12px;font-weight:700;cursor:pointer;box-shadow:0 3px 10px rgba(46,196,165,0.4)">Voir →</button>
             </div>
           </div>
         </div>

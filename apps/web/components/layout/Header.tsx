@@ -27,7 +27,7 @@ export default function Header() {
         zIndex: 50,
         backgroundColor: scrolled ? "rgba(248, 247, 244, 0.95)" : "transparent",
         backdropFilter: scrolled ? "blur(12px)" : "none",
-        borderBottom: scrolled ? "1px solid rgba(26, 26, 46, 0.08)" : "1px solid transparent",
+        borderBottom: scrolled ? "1px solid rgba(27, 45, 75, 0.08)" : "1px solid transparent",
         transition: "all 0.3s ease",
       }}
     >
@@ -49,11 +49,11 @@ export default function Header() {
               width: "36px",
               height: "36px",
               borderRadius: "10px",
-              background: "linear-gradient(135deg, #FF6240, #FF8A6E)",
+              background: "linear-gradient(135deg, #2EC4A5, #72D6BE)",
               display: "flex",
               alignItems: "center",
               justifyContent: "center",
-              boxShadow: "0 4px 12px rgba(255, 98, 64, 0.35)",
+              boxShadow: "0 4px 12px rgba(46, 196, 165, 0.35)",
             }}
           >
             <MapPin size={18} color="white" strokeWidth={2.5} />
@@ -114,19 +114,19 @@ export default function Header() {
               fontWeight: 700,
               fontSize: "14px",
               color: "white",
-              background: "linear-gradient(135deg, #FF6240, #FF8A6E)",
+              background: "linear-gradient(135deg, #2EC4A5, #72D6BE)",
               padding: "10px 20px",
               borderRadius: "12px",
-              boxShadow: "0 4px 14px rgba(255, 98, 64, 0.3)",
+              boxShadow: "0 4px 14px rgba(46, 196, 165, 0.3)",
               transition: "transform 0.2s, box-shadow 0.2s",
             }}
             onMouseEnter={(e) => {
               (e.currentTarget as HTMLElement).style.transform = "translateY(-1px)";
-              (e.currentTarget as HTMLElement).style.boxShadow = "0 6px 20px rgba(255, 98, 64, 0.4)";
+              (e.currentTarget as HTMLElement).style.boxShadow = "0 6px 20px rgba(46, 196, 165, 0.4)";
             }}
             onMouseLeave={(e) => {
               (e.currentTarget as HTMLElement).style.transform = "translateY(0)";
-              (e.currentTarget as HTMLElement).style.boxShadow = "0 4px 14px rgba(255, 98, 64, 0.3)";
+              (e.currentTarget as HTMLElement).style.boxShadow = "0 4px 14px rgba(46, 196, 165, 0.3)";
             }}
           >
             Commencer
@@ -157,7 +157,7 @@ export default function Header() {
           style={{
             backgroundColor: "rgba(248, 247, 244, 0.98)",
             backdropFilter: "blur(12px)",
-            borderTop: "1px solid rgba(26, 26, 46, 0.08)",
+            borderTop: "1px solid rgba(27, 45, 75, 0.08)",
             padding: "16px 24px 24px",
           }}
         >
@@ -173,7 +173,7 @@ export default function Header() {
                 fontSize: "16px",
                 color: "var(--text)",
                 padding: "12px 0",
-                borderBottom: "1px solid rgba(26, 26, 46, 0.06)",
+                borderBottom: "1px solid rgba(27, 45, 75, 0.06)",
               }}
             >
               {link.label}

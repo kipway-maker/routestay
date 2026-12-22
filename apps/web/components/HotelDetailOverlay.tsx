@@ -166,7 +166,7 @@ export default function HotelDetailOverlay({ hotel, estimatedArrival, departureD
                   style={{
                     width: k === photoIdx ? "18px" : "6px",
                     height: "6px", borderRadius: "3px",
-                    background: k === photoIdx ? "#E8644A" : "rgba(255,255,255,0.7)",
+                    background: k === photoIdx ? "#2EC4A5" : "rgba(255,255,255,0.7)",
                     border: "none", cursor: "pointer", padding: 0, transition: "width 0.2s",
                   }}
                 />
@@ -197,7 +197,7 @@ export default function HotelDetailOverlay({ hotel, estimatedArrival, departureD
                 background: "rgba(255,255,255,0.92)",
                 border: "none", cursor: "pointer",
                 display: "flex", alignItems: "center", justifyContent: "center",
-                fontSize: "18px", color: "#1E1E2E",
+                fontSize: "18px", color: "#1B2D4B",
                 boxShadow: "0 2px 8px rgba(0,0,0,0.15)",
               }}
             >×</button>
@@ -232,7 +232,7 @@ export default function HotelDetailOverlay({ hotel, estimatedArrival, departureD
               padding: "6px 12px",
               boxShadow: "0 2px 8px rgba(0,0,0,0.15)",
             }}>
-              <span style={{ fontSize: "20px", fontWeight: 800, color: "#1E1E2E" }}>
+              <span style={{ fontSize: "20px", fontWeight: 800, color: "#1B2D4B" }}>
                 {hotel.pricePerNight} €
               </span>
               <span style={{ fontSize: "12px", color: "#6B7280" }}> /nuit</span>
@@ -245,7 +245,7 @@ export default function HotelDetailOverlay({ hotel, estimatedArrival, departureD
 
           {/* Name + city */}
           <div style={{
-            fontSize: "22px", fontWeight: 800, color: "#1E1E2E",
+            fontSize: "22px", fontWeight: 800, color: "#1B2D4B",
             fontFamily: "var(--font-nunito), sans-serif", marginBottom: "4px",
           }}>
             {hotel.name}
@@ -269,16 +269,16 @@ export default function HotelDetailOverlay({ hotel, estimatedArrival, departureD
               display: "flex", flexDirection: "column", gap: "4px",
             }}>
               <span style={{ fontSize: "11px", color: "#9ca3af", fontWeight: 600, textTransform: "uppercase", letterSpacing: "0.4px" }}>Détour</span>
-              <span style={{ fontSize: "18px", fontWeight: 800, color: "#6FA8C0" }}>
+              <span style={{ fontSize: "18px", fontWeight: 800, color: "#2D4A70" }}>
                 {hotel.detourMinutes === 0 ? "Sur la route" : `+${hotel.detourMinutes} min`}
               </span>
             </div>
 
             {/* Check-in */}
             <div style={{
-              background: hotel.checkinDeadline ? (isLate ? "rgba(255,209,102,0.15)" : "#F8F7F4") : "#F8F7F4",
+              background: hotel.checkinDeadline ? (isLate ? "rgba(240,210,100,0.15)" : "#F8F7F4") : "#F8F7F4",
               borderRadius: "14px", padding: "14px",
-              border: isLate ? "1px solid rgba(255,209,102,0.5)" : "none",
+              border: isLate ? "1px solid rgba(240,210,100,0.5)" : "none",
               display: "flex", flexDirection: "column", gap: "4px",
             }}>
               <span style={{ fontSize: "11px", color: "#9ca3af", fontWeight: 600, textTransform: "uppercase", letterSpacing: "0.4px" }}>
@@ -286,7 +286,7 @@ export default function HotelDetailOverlay({ hotel, estimatedArrival, departureD
               </span>
               {hotel.checkinDeadline ? (
                 <>
-                  <span style={{ fontSize: "18px", fontWeight: 800, color: isLate ? "#D97706" : "#1E1E2E" }}>
+                  <span style={{ fontSize: "18px", fontWeight: 800, color: isLate ? "#D97706" : "#1B2D4B" }}>
                     {hotel.checkinDeadline}
                   </span>
                   {estimatedArrival && (
@@ -321,7 +321,7 @@ export default function HotelDetailOverlay({ hotel, estimatedArrival, departureD
                 display: "flex", flexDirection: "column", gap: "4px",
               }}>
                 <span style={{ fontSize: "11px", color: "#9ca3af", fontWeight: 600, textTransform: "uppercase", letterSpacing: "0.4px" }}>Nuit du</span>
-                <span style={{ fontSize: "15px", fontWeight: 800, color: "#1E1E2E" }}>
+                <span style={{ fontSize: "15px", fontWeight: 800, color: "#1B2D4B" }}>
                   {new Date(departureDate).toLocaleDateString("fr-FR", { day: "numeric", month: "short" })}
                 </span>
               </div>
@@ -336,17 +336,17 @@ export default function HotelDetailOverlay({ hotel, estimatedArrival, departureD
             style={{
               display: "flex", alignItems: "center", justifyContent: "center", gap: "8px",
               width: "100%", padding: "16px",
-              background: "#E8644A", color: "#FFFFFF",
+              background: "#2EC4A5", color: "#FFFFFF",
               borderRadius: "16px", border: "none",
               fontSize: "15px", fontWeight: 800,
               textDecoration: "none",
               fontFamily: "var(--font-nunito), sans-serif",
-              boxShadow: "0 4px 16px rgba(255,98,64,0.35)",
+              boxShadow: "0 4px 16px rgba(46,196,165,0.35)",
               transition: "all 0.15s",
               boxSizing: "border-box",
             }}
-            onMouseEnter={(e) => ((e.currentTarget as HTMLAnchorElement).style.background = "#e8502e")}
-            onMouseLeave={(e) => ((e.currentTarget as HTMLAnchorElement).style.background = "#E8644A")}
+            onMouseEnter={(e) => ((e.currentTarget as HTMLAnchorElement).style.background = "#22A88C")}
+            onMouseLeave={(e) => ((e.currentTarget as HTMLAnchorElement).style.background = "#2EC4A5")}
           >
             {departureDate
               ? `Voir sur ${ctaSource} – ${new Date(departureDate).toLocaleDateString("fr-FR", { day: "numeric", month: "short" })} →`
