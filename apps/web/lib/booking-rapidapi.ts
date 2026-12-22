@@ -6,7 +6,7 @@
 import { Hotel } from "./amadeus";
 import { buildBookingAffiliateUrl } from "./affiliate";
 import { haversineKm } from "./route-utils";
-import { fetchOpts } from "./fetch-opts";
+import { CITY_CACHE_SECONDS, fetchOpts } from "./fetch-opts";
 
 const RAPIDAPI_HOST = "booking-com15.p.rapidapi.com";
 const BASE_URL = `https://${RAPIDAPI_HOST}`;
@@ -37,7 +37,7 @@ async function resolveDestinationId(lat: number, lng: number): Promise<string | 
 
   // 2. Cherche le dest_id Booking avec le nom de ville
   const url = `${BASE_URL}/api/v1/hotels/searchDestination?query=${encodeURIComponent(cityName + " France")}&languagecode=fr`;
-  const res = await fetch(url, { headers: headers(), ...fetchOpts() });
+  const res = await fetch(url, { headers: headers(), ...fetchOpts(CITY_CACHE_SECONDS) });
   if (!res.ok) throw new Error(`Booking locations ${res.status}`);
   const data = await res.json();
   const items: any[] = data?.data ?? [];

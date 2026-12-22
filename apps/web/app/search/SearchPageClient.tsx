@@ -225,6 +225,7 @@ export default function SearchPageClient() {
   const [hotels, setHotels] = useState<Hotel[]>([]);
   const [loading, setLoading] = useState(false);       // chargement itinéraire
   const [hotelLoading, setHotelLoading] = useState(false); // chargement hôtels
+  const [hotelMessage, setHotelMessage] = useState<string | null>(null); // aucun hôtel ou limite atteinte
   const [selectedHotel, setSelectedHotel] = useState<string | null>(null);
   const [hoveredHotel, setHoveredHotel] = useState<string | null>(null);
   const [filters, setFilters] = useState<Filters>(DEFAULT_FILTERS);
@@ -343,6 +344,7 @@ if (filterReception24h)
     const stopPoint = wpts[idx];
     setFlyToStop(null); // reset pour que le prochain résultat retrigger l'effet
     setHotelLoading(true);
+    setHotelMessage(null);
     setHotels([]);
     setSelectedHotel(null);
     try {
@@ -352,12 +354,19 @@ if (filterReception24h)
         body: JSON.stringify({ stopPoint, stopPct: pct, departureDate, sources: filters.sources }),
       });
       if (res.ok) {
-        setHotels(await res.json());
+        const found = await res.json();
+        setHotels(found);
+        if (!found.length) setHotelMessage("Aucun hôtel trouvé ici. Essayez une autre étape sur la route.");
         setTutorialReady(true);
         setFlyToStop({ lat: stopPoint.lat, lng: stopPoint.lng });
+      } else {
+        setHotelMessage(res.status === 429
+          ? "Beaucoup de recherches en peu de temps. Réessayez un peu plus tard."
+          : "La recherche n'a pas abouti. Réessayez dans un instant.");
       }
     } catch (err) {
       console.error(err);
+      setHotelMessage("La recherche n'a pas abouti. Vérifiez votre connexion et réessayez.");
     } finally {
       setHotelLoading(false);
     }
@@ -365,6 +374,7 @@ if (filterReception24h)
 
   async function runSearch(org: Place, dest: Place) {
     setLoading(true);
+    setHotelMessage(null);
     setHotels([]);
     setWaypoints([]);
     setSelectedHotel(null);
@@ -871,6 +881,10 @@ if (filterReception24h)
             <CarLoader label="Recherche des hôtels" />
           ) : loading ? (
             <CarLoader label="Calcul de l'itinéraire" />
+          ) : hotelMessage && stopPct !== null ? (
+            <p role="status" style={{ padding: "64px 16px", textAlign: "center", fontSize: "14px", fontWeight: 600, color: "#1B2D4B" }}>
+              {hotelMessage}
+            </p>
           ) : filteredHotels.length === 0 && hotels.length > 0 ? (
             <div style={{ display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", height: "200px", color: "#6B7280", textAlign: "center" }}>
               <div style={{ fontSize: "36px", marginBottom: "12px" }}>🔍</div>
