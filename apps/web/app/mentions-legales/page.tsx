@@ -12,7 +12,7 @@ export default function MentionsLegales() {
         { title: "Hébergeur", body: <p>Vercel Inc., 440 N Barranca Avenue #4133, Covina, CA 91723, États-Unis — vercel.com</p> },
         { title: "Prix et réservations", body: <p>Kipway ne vend pas de nuitées. Les prix et disponibilités viennent de sites de réservation tiers et sont donnés à titre indicatif : seuls ceux affichés sur le site de réservation font foi. La position des hôtels sur la carte et les détours peuvent être approximatifs.</p> },
         { title: "Liens de réservation", body: <p>Les liens mènent directement aux sites de réservation. Kipway ne perçoit aucune commission.</p> },
-        { title: "Cartographie", body: <p>© MapTiler, © les contributeurs d&apos;OpenStreetMap.</p> },
+        { title: "Cartographie", body: <p>© MapTiler, © les contributeurs d&apos;OpenStreetMap. Recherche d&apos;adresses : IGN, Base Adresse Nationale.</p> },
       ]}
     />
   );

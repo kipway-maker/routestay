@@ -141,7 +141,7 @@ function PillDropdown({ dropdown, compact }: { dropdown: DropdownState; compact:
           padding: "6px 18px", display: "flex", alignItems: "center", justifyContent: "flex-end",
           borderTop: "1px solid rgba(0,0,0,0.04)",
         }}>
-          <span style={{ fontSize: "10px", color: "#D1D5DB", letterSpacing: "0.2px" }}>Powered by MapTiler</span>
+          <span style={{ fontSize: "10px", color: "#D1D5DB", letterSpacing: "0.2px" }}>© IGN · MapTiler · OpenStreetMap</span>
         </div>
       </div>
     </div>
@@ -216,6 +216,8 @@ function AddressInput({
         const res = await fetch(`/api/geocode?q=${encodeURIComponent(q)}`);
         const data: Place[] = await res.json();
         geocodeCache.set(q, data);
+        // Réponse arrivée après une nouvelle frappe : on l'ignore
+        if (inputRef.current?.value !== q) return;
         setSuggestions(data);
         setOpen(data.length > 0);
       } catch { /* ignore */ }
@@ -291,6 +293,7 @@ function AddressInput({
         style={{
           width: "100%",
           border: "none", outline: "none",
+          textOverflow: "ellipsis",
           fontSize: compact ? "14px" : "18px",
           fontWeight: 500,
           color: query ? "#1B2D4B" : "#9CA3AF",
@@ -429,9 +432,9 @@ export default function SearchBar({ onSearch, loading, compact = false, trip }: 
   if (compact) {
     return (
       <div ref={pillRef} className="kw-search" style={pillStyle}>
-        <AddressInput label="Départ"  placeholder="Ville de départ" icon={departIcon}  value={origin}      onSelect={setOrigin}      {...common} />
+        <AddressInput label="Départ"  placeholder="Ville, adresse" icon={departIcon}  value={origin}      onSelect={setOrigin}      {...common} />
         <Divider />
-        <AddressInput label="Arrivée" placeholder="Ville d'arrivée" icon={arriveeIcon} value={destination} onSelect={setDestination} {...common} />
+        <AddressInput label="Arrivée" placeholder="Ville, adresse" icon={arriveeIcon} value={destination} onSelect={setDestination} {...common} />
         <Divider />
         {dateField}
         <button onClick={() => canSearch && onSearch(origin!, destination!, departureDate)} disabled={!canSearch} style={btnStyle}>
@@ -445,9 +448,9 @@ export default function SearchBar({ onSearch, loading, compact = false, trip }: 
   return (
     <div style={{ width: "100%" }}>
       <div ref={pillRef} className="kw-search" style={pillStyle}>
-        <AddressInput label="Départ"  placeholder="Ville de départ" icon={departIcon}  value={origin}      onSelect={setOrigin}      {...common} />
+        <AddressInput label="Départ"  placeholder="Ville, adresse" icon={departIcon}  value={origin}      onSelect={setOrigin}      {...common} />
         <Divider />
-        <AddressInput label="Arrivée" placeholder="Ville d'arrivée" icon={arriveeIcon} value={destination} onSelect={setDestination} {...common} />
+        <AddressInput label="Arrivée" placeholder="Ville, adresse" icon={arriveeIcon} value={destination} onSelect={setDestination} {...common} />
         <Divider />
         {dateField}
         <button
