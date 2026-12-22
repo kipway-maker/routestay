@@ -213,13 +213,17 @@ async function searchMapTiler(q: string, isAddress: boolean): Promise<Candidate[
 function score(c: Candidate, query: string, isAddress: boolean): number {
   const words = query.split(" ").filter((w) => !STOP_WORDS.has(w));
   const found = normalize(`${c.name} ${c.subtitle}`).split(" ");
+  const isNumber = (w: string) => /^\d{1,4}$/.test(w);
+  // Numéro ou type de voie inexact : la bonne ville passe avant une autre ville
+  const weight = (w: string) => (isNumber(w) || STREET_WORD.test(w) ? 0.5 : 1);
+  const total = words.reduce((sum, w) => sum + weight(w), 0);
   let matches = 0;
   words.forEach((w, i) => {
-    if (found.includes(w)) matches += 1;
+    if (found.includes(w)) matches += weight(w);
     // Un début de mot compte, surtout pour le dernier, encore en cours de saisie
-    else if (!/^\d{1,4}$/.test(w) && found.some((f) => f.startsWith(w))) matches += i === words.length - 1 ? 1 : 0.8;
+    else if (!isNumber(w) && found.some((f) => f.startsWith(w))) matches += weight(w) * (i === words.length - 1 ? 0.95 : 0.8);
   });
-  const coverage = words.length ? matches / words.length : 0;
+  const coverage = total ? matches / total : 0;
 
   const byKind: Record<Kind, number> = isAddress
     ? { address: 40, street: 35, city: 20, region: 10, county: 10, poi: 15 }
