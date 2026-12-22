@@ -27,8 +27,11 @@ function deduplicateByProximity(hotels: Hotel[]): Hotel[] {
 export async function POST(req: NextRequest) {
   const { stopPoint, stopPct = 50, departureDate, sources } = await req.json();
 
-  if (!stopPoint?.lat || !stopPoint?.lng) {
-    return NextResponse.json({ error: "stopPoint requis" }, { status: 400 });
+  const { lat, lng } = stopPoint ?? {};
+  const validPoint = Number.isFinite(lat) && Number.isFinite(lng) && Math.abs(lat) <= 90 && Math.abs(lng) <= 180;
+  const validDate = departureDate == null || (/^\d{4}-\d{2}-\d{2}$/.test(departureDate) && !isNaN(Date.parse(departureDate)));
+  if (!validPoint || !validDate) {
+    return NextResponse.json({ error: "Étape ou date invalide" }, { status: 400 });
   }
 
   const activeSources: string[] = sources ?? ["hotels_com", "booking", "tripadvisor"];

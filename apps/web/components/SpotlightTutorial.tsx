@@ -56,7 +56,7 @@ export default function SpotlightTutorial({ ready }: { ready: boolean }) {
   stepRef.current = step;
 
   useEffect(() => {
-    if (!ready || hasCookie()) return;
+    if (!ready || hasCookie() || window.innerWidth <= 760) return;
     const t = setTimeout(() => {
       const r = measure(0);
       setRect(r);

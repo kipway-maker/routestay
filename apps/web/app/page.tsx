@@ -23,7 +23,7 @@ export default function HomePage() {
     <div style={{ height: "100vh", overflowY: "auto", overflowX: "hidden", scrollbarGutter: "stable", background: "#D6EEFF", fontFamily: "var(--font-inter,'Inter'),sans-serif" }}>
 
       {/* ── HEADER ── */}
-      <header style={{
+      <header className="kw-home-header" style={{
         position: "sticky", top: 0, zIndex: 50,
         background: "rgba(214,238,255,0.88)",
         backdropFilter: "blur(12px)",
@@ -37,10 +37,10 @@ export default function HomePage() {
         </a>
       </header>
 
-      <div style={{ position: "relative" }}>
-        <TutorialRoute hideHeader />
+      <div className="kw-hero" style={{ position: "relative" }}>
+        <div id="comment-ca-marche"><TutorialRoute hideHeader /></div>
 
-        <div style={{
+        <div className="kw-hero-text" style={{
           position: "absolute",
           top: "calc(11.25vw + 220px)",
           left: 0, right: 0,
@@ -107,7 +107,7 @@ export default function HomePage() {
       {/* ── FOOTER ── */}
       <footer style={{ background: "#F8F7F4", fontFamily: "var(--font-inter,'Inter'),sans-serif" }}>
         <div style={{ maxWidth: "1100px", margin: "0 auto", padding: "56px clamp(24px,6vw,80px) 0" }}>
-          <div style={{
+          <div className="kw-pro-card" style={{
             background: "#fff", borderRadius: "24px",
             border: "1px solid rgba(0,0,0,0.07)",
             boxShadow: "0 4px 32px rgba(0,0,0,0.06)",
@@ -138,7 +138,7 @@ export default function HomePage() {
                 Nous contacter ↗
               </a>
             </div>
-            <div style={{ flexShrink: 0, width: "220px", height: "180px", position: "relative", display: "flex", alignItems: "center", justifyContent: "center" }}>
+            <div className="kw-pro-art" style={{ flexShrink: 0, width: "220px", height: "180px", position: "relative", display: "flex", alignItems: "center", justifyContent: "center" }}>
               <div style={{ position: "absolute", width: "180px", height: "180px", borderRadius: "50%", border: "1px dashed rgba(46,196,165,0.2)" }} />
               <div style={{ position: "absolute", width: "110px", height: "110px", borderRadius: "50%", border: "1px dashed rgba(46,196,165,0.15)" }} />
               <div style={{ width: "48px", height: "48px", borderRadius: "50%", background: "linear-gradient(135deg,#2EC4A5,#72D6BE)", display: "flex", alignItems: "center", justifyContent: "center", fontSize: "20px", boxShadow: "0 8px 24px rgba(46,196,165,0.35)", zIndex: 1 }}>📍</div>
@@ -151,7 +151,7 @@ export default function HomePage() {
           </div>
         </div>
 
-        <div style={{ maxWidth: "1100px", margin: "0 auto", padding: "48px clamp(24px,6vw,80px) 32px", display: "grid", gridTemplateColumns: "1.4fr 1fr 1fr 1.4fr", gap: "clamp(24px,5vw,60px)", alignItems: "start" }}>
+        <div style={{ maxWidth: "1100px", margin: "0 auto", padding: "48px clamp(24px,6vw,80px) 32px", display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(180px, 1fr))", gap: "clamp(24px,5vw,60px)", alignItems: "start" }}>
           <div>
             <p style={{ fontSize: "13px", color: "#6B7280", lineHeight: 1.7, marginBottom: "16px", maxWidth: "220px" }}>Tous les hôtels sur votre route, avec le prix et le détour.</p>
             <Logo size={36} />
@@ -159,7 +159,7 @@ export default function HomePage() {
           <div>
             <div style={{ fontSize: "11px", fontWeight: 700, color: "#9CA3AF", letterSpacing: "1px", textTransform: "uppercase", marginBottom: "14px" }}>Produit</div>
             <nav style={{ display: "flex", flexDirection: "column", gap: "10px" }}>
-              {[{ label: "Accueil", href: "/" }, { label: "Comment ça marche", href: "#" }, { label: "Référencer mon hébergement ↗", href: "mailto:contact@kipway.fr" }].map(l => (
+              {[{ label: "Accueil", href: "/" }, { label: "Comment ça marche", href: "#comment-ca-marche" }, { label: "Référencer mon hébergement ↗", href: "mailto:contact@kipway.fr" }].map(l => (
                 <a key={l.label} href={l.href} style={{ fontSize: "13px", color: "#6B7280", textDecoration: "none" }}>{l.label}</a>
               ))}
             </nav>
@@ -167,25 +167,17 @@ export default function HomePage() {
           <div>
             <div style={{ fontSize: "11px", fontWeight: 700, color: "#9CA3AF", letterSpacing: "1px", textTransform: "uppercase", marginBottom: "14px" }}>Légal</div>
             <nav style={{ display: "flex", flexDirection: "column", gap: "10px" }}>
-              {["Mentions légales", "CGU", "Confidentialité", "Cookies"].map(l => (
-                <a key={l} href="#" style={{ fontSize: "13px", color: "#6B7280", textDecoration: "none" }}>{l}</a>
+              {[{ label: "Mentions légales", href: "/mentions-legales" }, { label: "Confidentialité", href: "/confidentialite" }].map(l => (
+                <a key={l.href} href={l.href} style={{ fontSize: "13px", color: "#6B7280", textDecoration: "none" }}>{l.label}</a>
               ))}
             </nav>
-          </div>
-          <div>
-            <div style={{ fontSize: "11px", fontWeight: 700, color: "#9CA3AF", letterSpacing: "1px", textTransform: "uppercase", marginBottom: "14px" }}>Newsletter</div>
-            <p style={{ fontSize: "13px", color: "#6B7280", lineHeight: 1.6, marginBottom: "16px" }}>Nouveautés, destinations et offres exclusives.</p>
-            <div style={{ display: "flex", gap: "8px" }}>
-              <input type="email" placeholder="Votre email..." style={{ flex: 1, minWidth: 0, padding: "10px 16px", borderRadius: "50px", border: "1.5px solid #e5e7eb", fontSize: "13px", color: "#1B2D4B", background: "#fff", outline: "none" }} />
-              <button style={{ width: "40px", height: "40px", borderRadius: "50%", background: "#1B2D4B", color: "#fff", border: "none", cursor: "pointer", fontSize: "16px", flexShrink: 0, display: "flex", alignItems: "center", justifyContent: "center" }}>→</button>
-            </div>
           </div>
         </div>
 
         <div style={{ borderTop: "1px solid rgba(0,0,0,0.07)", padding: "16px clamp(24px,6vw,80px)", display: "flex", alignItems: "center", justifyContent: "space-between", flexWrap: "wrap", gap: "8px" }}>
-          <span style={{ fontSize: "12px", color: "#9CA3AF" }}>© 2025 KipWay · Tous droits réservés</span>
+          <span style={{ fontSize: "12px", color: "#9CA3AF" }}>© 2026 Kipway · Tous droits réservés</span>
           <span style={{ fontSize: "12px", color: "#D1D5DB" }}>Données cartographiques © OpenStreetMap contributors</span>
-          <span style={{ fontSize: "12px", color: "#D1D5DB" }}>🔗 Liens partenaires — KipWay perçoit une commission sur les réservations effectuées via ses liens, sans surcoût pour vous.</span>
+          <span style={{ fontSize: "12px", color: "#D1D5DB" }}>🔗 Liens partenaires — Kipway peut percevoir une commission sur les réservations effectuées via ses liens, sans surcoût pour vous.</span>
         </div>
       </footer>
 

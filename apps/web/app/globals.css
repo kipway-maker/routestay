@@ -73,3 +73,30 @@ input[type="date"]::-webkit-inner-spin-button {
   width: auto !important;
 }
 .leaflet-popup-tip-container { margin-top: -1px; }
+
+/* ── Téléphone ──────────────────────────────────────────────────────────────
+   !important : les composants sont stylés en inline. */
+@media (max-width: 760px) {
+  /* Recherche : départ | arrivée, puis date | bouton */
+  .kw-search { display: grid !important; grid-template-columns: 1fr 1fr; border-radius: 22px !important; padding: 6px; }
+  .kw-search > [data-divider] { display: none; }
+  .kw-search > div:has(> input) { padding: 10px 12px !important; text-align: left; }
+  .kw-search input { font-size: 16px !important; } /* évite le zoom auto d'iOS */
+  .kw-search > button { margin: 4px !important; padding: 12px 8px !important; }
+
+  /* Accueil : le texte passe au-dessus de l'illustration */
+  .kw-home-header { height: 84px !important; }
+  .kw-hero { display: flex; flex-direction: column-reverse; }
+  .kw-hero-text { position: relative !important; top: 0 !important; padding: 24px 20px 32px !important; }
+  .kw-pro-card { padding: 28px 24px !important; }
+  .kw-pro-art { display: none !important; }
+
+  /* Recherche : carte en haut, hôtels en dessous */
+  .kw-split { flex-direction: column; height: 100dvh !important; }
+  .kw-map { order: -1; flex: 0 0 34dvh !important; }
+  .kw-divider { display: none !important; }
+  .kw-panel { width: 100% !important; flex: 1 1 0 !important; min-height: 0; overflow: hidden auto !important; }
+  .kw-panel-header { flex-direction: column; align-items: stretch !important; }
+  .kw-list { flex: none !important; overflow: visible !important; }
+  .kw-list > [data-tutorial="hotels"] { grid-template-columns: minmax(0, 1fr) !important; }
+}

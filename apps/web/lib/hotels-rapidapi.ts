@@ -13,6 +13,7 @@
 
 import { Hotel } from "./amadeus";
 import { haversineKm } from "./route-utils";
+import { fetchOpts } from "./fetch-opts";
 
 const RAPIDAPI_HOST = "hotels4.p.rapidapi.com";
 const BASE_URL = `https://${RAPIDAPI_HOST}`;
@@ -45,7 +46,7 @@ async function resolveGaiaId(
   if (!cityName) return null;
 
   const url = `${BASE_URL}/locations/v3/search?q=${encodeURIComponent(cityName + " France")}&locale=fr_FR&langid=1036&siteid=300000001`;
-  const res = await fetch(url, { headers: headers() });
+  const res = await fetch(url, { headers: headers(), ...fetchOpts() });
   if (!res.ok) throw new Error(`Hotels4 locations/v3/search ${res.status}`);
   const data = await res.json();
 
@@ -95,6 +96,7 @@ async function fetchHotels(
     method: "POST",
     headers: { ...headers(), "Content-Type": "application/json" },
     body: JSON.stringify(body),
+    ...fetchOpts(),
   });
   if (!res.ok) throw new Error(`Hotels4 properties/v3/list ${res.status}`);
   const data = await res.json();
@@ -118,19 +120,6 @@ async function fetchHotels(
 
     const name: string = (item.headingSection.heading ?? "Hôtel").trim();
 
-    // Debug temporaire — inspecte les champs de rating disponibles
-    if (listings.indexOf(item) === 0) {
-      console.log("[HotelsCom] rating fields on first item:", JSON.stringify({
-        reviews: item.reviews,
-        reviewInfo: item.reviewInfo,
-        reviewSummary: item.reviewSummary,
-        guestReviews: item.guestReviews,
-        star: item.star,
-        starRating: item.starRating,
-        hotelStarRating: item.hotelStarRating,
-      }, null, 2));
-    }
-
     // Prix : cherche DisplayPrice LEAD
     let price: number | null = null;
     try {
@@ -149,9 +138,6 @@ async function fetchHotels(
 
     // Photos — plusieurs chemins possibles selon la version API
     const mediaItems: any[] = item.mediaSection?.gallery?.media ?? [];
-    if (mediaItems.length === 0 && listings.indexOf(item) === 0) {
-      console.log("[HotelsCom] mediaSection on first item:", JSON.stringify(item.mediaSection, null, 2));
-    }
     const photos: string[] = mediaItems
       .map((m: any) =>
         m?.media?.url ??          // chemin v3 standard

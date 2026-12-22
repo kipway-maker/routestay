@@ -425,7 +425,7 @@ if (filterReception24h)
         50%       { box-shadow: 0 0 0 8px rgba(46,196,165,0.0); }
       }
     `}</style>
-    <div ref={containerRef} style={{
+    <div ref={containerRef} className="kw-split" style={{
       display: "flex", height: "100vh", width: "100%", overflow: "hidden",
       background: "#F8F7F4",
       position: "relative",
@@ -433,7 +433,7 @@ if (filterReception24h)
 
 
       {/* ── PANNEAU HÔTELS — gauche ── */}
-      <div style={{
+      <div className="kw-panel" style={{
         width: `${splitPct}%`,
         flexShrink: 0,
         display: "flex",
@@ -444,7 +444,7 @@ if (filterReception24h)
       }}>
 
         {/* Header : logo + search + filtres */}
-        <div style={{
+        <div className="kw-panel-header" style={{
           padding: "8px 20px",
           background: "#FFFFFF",
           borderBottom: "1px solid rgba(0,0,0,0.07)",
@@ -866,7 +866,7 @@ if (filterReception24h)
         </div>
 
         {/* Grille */}
-        <div className="scroll-stable" style={{ flex: 1, overflowY: "auto", overflowX: "hidden", padding: "0 16px 20px", minWidth: 0 }}>
+        <div className="scroll-stable kw-list" style={{ flex: 1, overflowY: "auto", overflowX: "hidden", padding: "0 16px 20px", minWidth: 0 }}>
           {hotelLoading ? (
             <CarLoader label="Recherche des hôtels" />
           ) : loading ? (
@@ -936,6 +936,7 @@ if (filterReception24h)
       {/* ── DIVISEUR DRAGGABLE ── */}
       <div
         onMouseDown={handleDividerMouseDown}
+        className="kw-divider"
         style={{
           width: "14px", flexShrink: 0,
           cursor: "col-resize",
@@ -960,7 +961,7 @@ if (filterReception24h)
       </div>
 
       {/* ── CARTE — droite ── */}
-      <div data-tutorial="map" style={{ flex: 1, position: "relative", minWidth: 0 }}>
+      <div data-tutorial="map" className="kw-map" style={{ flex: 1, position: "relative", minWidth: 0 }}>
         <MapView
           route={route}
           hotels={filteredHotels}

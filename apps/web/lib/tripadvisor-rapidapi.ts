@@ -13,6 +13,7 @@
 import { Hotel } from "./amadeus";
 import { buildTripAdvisorAffiliateUrl } from "./affiliate";
 import { haversineKm } from "./route-utils";
+import { fetchOpts } from "./fetch-opts";
 
 const RAPIDAPI_HOST = "tripadvisor16.p.rapidapi.com";
 const BASE_URL = `https://${RAPIDAPI_HOST}`;
@@ -45,7 +46,7 @@ async function resolveGeoId(
   if (!cityName) return null;
 
   const url = `${BASE_URL}/api/v1/hotels/searchLocation?query=${encodeURIComponent(cityName)}`;
-  const res = await fetch(url, { headers: headers() });
+  const res = await fetch(url, { headers: headers(), ...fetchOpts() });
   if (!res.ok) throw new Error(`TripAdvisor searchLocation ${res.status}`);
   const data = await res.json();
   const items: any[] = data?.data ?? [];
@@ -83,7 +84,7 @@ async function fetchHotels(
   });
 
   const url = `${BASE_URL}/api/v1/hotels/searchHotels?${params}`;
-  const res = await fetch(url, { headers: headers() });
+  const res = await fetch(url, { headers: headers(), ...fetchOpts() });
   if (!res.ok) throw new Error(`TripAdvisor searchHotels ${res.status}`);
   const data = await res.json();
   const rawHotels: any[] = data?.data?.data ?? [];

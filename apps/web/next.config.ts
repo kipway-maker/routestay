@@ -17,6 +17,11 @@ if (typeof globalThis.localStorage !== "undefined" && typeof (globalThis.localSt
 
 const nextConfig: NextConfig = {
   transpilePackages: ["@routestay/ui", "@routestay/core"],
+  // Maquettes d'essai : non accessibles en ligne
+  redirects: async () =>
+    process.env.NODE_ENV === "production"
+      ? ["flat", "glass", "realiste"].map((n) => ({ source: `/index-${n}`, destination: "/", permanent: false }))
+      : [],
 };
 
 export default nextConfig;

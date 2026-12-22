@@ -350,8 +350,8 @@ function Sun({ x, y, s=1 }: { x:number; y:number; s?:number }) {
       <circle cx="0" cy="0" r="46" fill="#F9D55A" opacity="0.16"/>
       {rays.map(a => (
         <line key={a}
-          x1={Math.cos(a*Math.PI/180)*34} y1={Math.sin(a*Math.PI/180)*34}
-          x2={Math.cos(a*Math.PI/180)*48} y2={Math.sin(a*Math.PI/180)*48}
+          x1={(Math.cos(a*Math.PI/180)*34).toFixed(2)} y1={(Math.sin(a*Math.PI/180)*34).toFixed(2)}
+          x2={(Math.cos(a*Math.PI/180)*48).toFixed(2)} y2={(Math.sin(a*Math.PI/180)*48).toFixed(2)}
           stroke="#F9D55A" strokeWidth="3.5" strokeLinecap="round"/>
       ))}
       <circle cx="0" cy="0" r="28" fill="#F9D55A"/>

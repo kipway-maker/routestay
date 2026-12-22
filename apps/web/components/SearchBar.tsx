@@ -148,7 +148,7 @@ function PillDropdown({ dropdown, compact }: { dropdown: DropdownState; compact:
 
 // ── Divider ────────────────────────────────────────────────────────────────────
 function Divider() {
-  return <div style={{ width: "1px", height: "28px", background: "#E5E7EB", flexShrink: 0, alignSelf: "center" }} />;
+  return <div data-divider style={{ width: "1px", height: "28px", background: "#E5E7EB", flexShrink: 0, alignSelf: "center" }} />;
 }
 
 // ── AddressInput ───────────────────────────────────────────────────────────────
@@ -422,7 +422,7 @@ export default function SearchBar({ onSearch, loading, compact = false }: Search
 
   if (compact) {
     return (
-      <div ref={pillRef} style={pillStyle}>
+      <div ref={pillRef} className="kw-search" style={pillStyle}>
         <AddressInput label="Départ"  placeholder="Ville de départ" icon={departIcon}  value={origin}      onSelect={setOrigin}      {...common} />
         <Divider />
         <AddressInput label="Arrivée" placeholder="Ville d'arrivée" icon={arriveeIcon} value={destination} onSelect={setDestination} {...common} />
@@ -438,7 +438,7 @@ export default function SearchBar({ onSearch, loading, compact = false }: Search
 
   return (
     <div style={{ width: "100%" }}>
-      <div ref={pillRef} style={pillStyle}>
+      <div ref={pillRef} className="kw-search" style={pillStyle}>
         <AddressInput label="Départ"  placeholder="Ville de départ" icon={departIcon}  value={origin}      onSelect={setOrigin}      {...common} />
         <Divider />
         <AddressInput label="Arrivée" placeholder="Ville d'arrivée" icon={arriveeIcon} value={destination} onSelect={setDestination} {...common} />
