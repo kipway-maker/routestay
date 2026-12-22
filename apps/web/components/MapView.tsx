@@ -139,7 +139,8 @@ export default function MapView({
     map.on("load", () => {
       map.addSource("route", {
         type: "geojson",
-        data: { type: "Feature", properties: {}, geometry: { type: "LineString", coordinates: [] } },
+        // L'itinéraire a pu arriver avant la carte
+        data: { type: "Feature", properties: {}, geometry: { type: "LineString", coordinates: routeRef.current?.coordinates ?? [] } },
       });
 
       // Halo blanc
@@ -230,18 +231,12 @@ export default function MapView({
 
   // Update route source
   useEffect(() => {
-    const map = mapRef.current;
-    if (!map) return;
-    function applyRoute() {
-      const src = map!.getSource("route") as maplibregl.GeoJSONSource | undefined;
-      if (!src) return;
-      src.setData({
-        type: "Feature", properties: {},
-        geometry: { type: "LineString", coordinates: route?.coordinates ?? [] },
-      });
-    }
-    if (map.isStyleLoaded()) applyRoute();
-    else map.once("load", applyRoute);
+    // Source pas encore créée : le "load" de la carte lira routeRef
+    const src = mapRef.current?.getSource("route") as maplibregl.GeoJSONSource | undefined;
+    src?.setData({
+      type: "Feature", properties: {},
+      geometry: { type: "LineString", coordinates: route?.coordinates ?? [] },
+    });
   }, [route]);
 
   // Fit bounds
