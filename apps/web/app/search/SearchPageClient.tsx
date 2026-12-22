@@ -231,11 +231,13 @@ export default function SearchPageClient() {
   const [filters, setFilters] = useState<Filters>(DEFAULT_FILTERS);
   const [departureTime, setDepartureTime] = useState<string>(getNowHHMM());
   const [departureDate, setDepartureDate] = useState<string>(() => {
+    const today = new Date().toISOString().split("T")[0];
     if (typeof window !== "undefined") {
       const p = new URLSearchParams(window.location.search).get("date");
-      if (p && /^\d{4}-\d{2}-\d{2}$/.test(p)) return p;
+      // Vieux lien partagé : une date passée devient aujourd'hui
+      if (p && /^\d{4}-\d{2}-\d{2}$/.test(p) && p > today) return p;
     }
-    return new Date().toISOString().split("T")[0];
+    return today;
   });
   const [useArrivalCheck, setUseArrivalCheck] = useState(false);
   const [filterReception24h, setFilterReception24h] = useState(false);
@@ -473,7 +475,7 @@ if (filterReception24h)
 
           {/* z-index: 2 → l'input est AU-DESSUS du ruban mais le ruban passe derrière */}
           <div className="kw-search-box" style={{ flex: "1 1 300px", minWidth: 0, position: "relative", zIndex: 2 }}>
-            <SearchBar onSearch={handleSearch} loading={loading} compact />
+            <SearchBar onSearch={handleSearch} loading={loading} compact trip={{ origin, destination, date: departureDate }} />
           </div>
 
         </div>

@@ -24,6 +24,8 @@ interface SearchBarProps {
   onSearch: (origin: Place, destination: Place, departureDate: string) => void;
   loading: boolean;
   compact?: boolean;
+  /** Trajet affiché par la page : remplit les champs */
+  trip?: { origin: Place | null; destination: Place | null; date: string };
 }
 
 // ── Highlight matching portion of text ────────────────────────────────────────
@@ -331,7 +333,7 @@ function formatDateShort(iso: string): string {
   return d.toLocaleDateString("fr-FR", { day: "numeric", month: "short" });
 }
 
-export default function SearchBar({ onSearch, loading, compact = false }: SearchBarProps) {
+export default function SearchBar({ onSearch, loading, compact = false, trip }: SearchBarProps) {
   const [origin,        setOrigin]        = useState<Place | null>(null);
   const [destination,   setDestination]   = useState<Place | null>(null);
   const [dropdown,      setDropdown]      = useState<DropdownState | null>(null);
@@ -340,6 +342,10 @@ export default function SearchBar({ onSearch, loading, compact = false }: Search
   const pillRef = useRef<HTMLDivElement>(null);
   const dateRef = useRef<HTMLInputElement>(null);
   const canSearch = !!origin && !!destination && !loading;
+
+  useEffect(() => { if (trip?.origin) setOrigin(trip.origin); }, [trip?.origin]);
+  useEffect(() => { if (trip?.destination) setDestination(trip.destination); }, [trip?.destination]);
+  useEffect(() => { if (trip?.date) setDepartureDate(trip.date); }, [trip?.date]);
 
   useEffect(() => {
     function handleClick(e: MouseEvent) {

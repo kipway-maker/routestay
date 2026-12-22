@@ -263,20 +263,22 @@ export default function MapView({
   useEffect(() => {
     const map = mapRef.current;
     if (!map) return;
+    const markers: maplibregl.Marker[] = [];
     if (origin) {
       const el = document.createElement("div");
       el.style.cssText = "width:14px;height:14px;border-radius:50%;background:#2EC4A5;border:3px solid #fff;box-shadow:0 2px 6px rgba(0,0,0,0.3)";
-      new maplibregl.Marker({ element: el }).setLngLat([origin.lng, origin.lat])
+      markers.push(new maplibregl.Marker({ element: el }).setLngLat([origin.lng, origin.lat])
         .setPopup(new maplibregl.Popup({ offset: 20 }).setText(origin.name.split(",")[0]))
-        .addTo(map);
+        .addTo(map));
     }
     if (destination) {
       const el = document.createElement("div");
       el.style.cssText = "width:14px;height:14px;border-radius:50%;background:#06D6A0;border:3px solid #fff;box-shadow:0 2px 6px rgba(0,0,0,0.3)";
-      new maplibregl.Marker({ element: el }).setLngLat([destination.lng, destination.lat])
+      markers.push(new maplibregl.Marker({ element: el }).setLngLat([destination.lng, destination.lat])
         .setPopup(new maplibregl.Popup({ offset: 20 }).setText(destination.name.split(",")[0]))
-        .addTo(map);
+        .addTo(map));
     }
+    return () => markers.forEach((m) => m.remove());
   }, [origin, destination]);
 
   // ── Pin d'étape sur la carte — synchronisé avec stopPct ──────────────
