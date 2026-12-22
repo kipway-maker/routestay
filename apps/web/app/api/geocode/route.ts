@@ -22,7 +22,7 @@ interface Candidate {
 }
 
 const MAX_RESULTS = 6;
-const TIMEOUT_MS = 2000;
+const TIMEOUT_MS = 3000;
 
 const MAPTILER_TYPES: Record<string, { label: string; kind: Kind }> = {
   municipality:          { label: "Ville",       kind: "city" },
@@ -251,8 +251,8 @@ export async function GET(req: NextRequest) {
   if (isAirport) query = query.replace(/\b(roissy|cdg)\b.*/, "charles de gaulle");
   const isAddress = /^\d+ /.test(query) || STREET_WORD.test(query);
 
-  // « St Malo » → « Saint Malo »
-  const mapTilerQuery = q.replace(/(^|[\s-])st(e?)(?=[\s-])/gi, "$1saint$2");
+  // MapTiler comprend mal les abréviations : « 25 av », « St Malo »
+  const mapTilerQuery = isAddress ? query : q.replace(/(^|[\s-])st(e?)(?=[\s-])/gi, "$1saint$2");
 
   const sources = await Promise.all([
     searchIgn(query, "type=StreetAddress,PositionOfInterest"),
