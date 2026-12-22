@@ -9,6 +9,9 @@ import { detourLabel, pointAtPct } from "@/lib/route-utils";
 const MAPTILER_KEY = process.env.NEXT_PUBLIC_MAPTILER_API_KEY ?? "";
 const MAP_STYLE = `https://api.maptiler.com/maps/019e69f3-cd46-753f-a7c4-d5924682d95e/style.json?key=${MAPTILER_KEY}`;
 
+/** Noms et adresses viennent d'API externes : jamais de HTML brut */
+const esc = (v: unknown) => String(v ?? "").replace(/[&<>"'`]/g, (c) => `&#${c.charCodeAt(0)};`);
+
 /** Repère d'une commune : hôtels dont seule la ville est connue */
 function townLabel(hotels: Hotel[]): string {
   const prices = hotels.flatMap((h) => h.pricePerNight ?? []);
@@ -20,7 +23,7 @@ function townLabel(hotels: Hotel[]): string {
 /** Liste cliquable des hôtels d'une commune */
 function createTownPopup(hotels: Hotel[], onOpen: (id: string) => void): HTMLElement {
   const box = document.createElement("div");
-  box.style.cssText = "width:250px;max-height:260px;overflow-y:auto;background:#fff;border-radius:18px;padding:14px;font-family:system-ui,sans-serif";
+  box.style.cssText = "width:250px;max-width:calc(100vw - 60px);overflow-y:auto;background:#fff;border-radius:18px;padding:14px;font-family:system-ui,sans-serif";
   const title = document.createElement("div");
   title.textContent = hotels[0].city;
   title.style.cssText = "font-weight:800;font-size:14px;color:#1B2D4B";
@@ -30,7 +33,7 @@ function createTownPopup(hotels: Hotel[], onOpen: (id: string) => void): HTMLEle
   box.append(title, note);
   for (const hotel of hotels) {
     const row = document.createElement("button");
-    row.style.cssText = "display:flex;justify-content:space-between;gap:10px;width:100%;padding:8px 0;border:none;border-top:1px solid #F3F4F6;background:none;cursor:pointer;text-align:left;font-size:13px;color:#1B2D4B";
+    row.style.cssText = "display:flex;justify-content:space-between;gap:10px;width:100%;padding:10px 0;border:none;border-top:1px solid #F3F4F6;background:none;cursor:pointer;text-align:left;font-size:13px;color:#1B2D4B";
     const name = document.createElement("span");
     name.textContent = hotel.name;
     const price = document.createElement("strong");
@@ -67,6 +70,9 @@ function createPriceHTML(price: number | null, selected: boolean, hovered = fals
   ">${label}</div>`;
 }
 
+/** Repère réduit à un point quand son étiquette en cacherait une autre */
+const DOT_HTML = `<div style="padding:7px;cursor:pointer"><div style="width:12px;height:12px;border-radius:50%;background:#1B2D4B;border:2px solid #fff;box-shadow:0 1px 4px rgba(0,0,0,0.35)"></div></div>`;
+
 function createStopMarkerHTML(label: string, pulsing: boolean) {
   return `
     <div style="display:flex;flex-direction:column;align-items:center;pointer-events:none;user-select:none">
@@ -101,6 +107,15 @@ function createStopMarkerHTML(label: string, pulsing: boolean) {
   `;
 }
 
+function fitRoute(map: maplibregl.Map, coordinates: [number, number][]) {
+  const box = new maplibregl.LngLatBounds();
+  coordinates.forEach((c) => box.extend(c));
+  map.fitBounds(
+    box,
+    { padding: map.getContainer().clientHeight < 450 ? { top: 56, bottom: 36, left: 50, right: 40 } : 60, duration: 600 }
+  );
+}
+
 interface MapViewProps {
   route: { type: string; coordinates: [number, number][] } | null;
   hotels: Hotel[];
@@ -130,6 +145,7 @@ export default function MapView({
   const markersRef = useRef<Map<string, maplibregl.Marker>>(new Map());
   const popupsRef = useRef<Map<string, maplibregl.Popup>>(new Map());
   const townsRef = useRef<Map<string, Hotel[]>>(new Map());
+  const drawMarkersRef = useRef<() => void>(() => {});
   const stopMarkerRef = useRef<maplibregl.Marker | null>(null);
   const routeHoverPopupRef = useRef<maplibregl.Popup | null>(null);
 
@@ -140,6 +156,8 @@ export default function MapView({
   const getTimeAtPctRef = useRef(getTimeAtPct);
   const waypointsRef = useRef(waypoints);
   const routeRef = useRef(route);
+  const zoomedRef = useRef(false);
+  useEffect(() => { zoomedRef.current = !!flyToStop; }, [flyToStop]);
   useEffect(() => { onSelectRef.current = onSelectHotel; }, [onSelectHotel]);
   useEffect(() => { onExpandRef.current = onExpandHotel; }, [onExpandHotel]);
   useEffect(() => { onRouteClickRef.current = onRouteClick; }, [onRouteClick]);
@@ -161,6 +179,9 @@ export default function MapView({
 
     map.addControl(new maplibregl.NavigationControl(), "top-left");
     map.addControl(new maplibregl.AttributionControl({ compact: true }), "bottom-right");
+
+    map.on("moveend", () => drawMarkersRef.current());
+    map.on("resize", () => drawMarkersRef.current());
 
     // Popup réutilisable pour le hover route
     const hoverPopup = new maplibregl.Popup({
@@ -185,7 +206,7 @@ export default function MapView({
         paint: { "line-color": "#ffffff", "line-width": 11, "line-opacity": 0.6 },
         layout: { "line-cap": "round", "line-join": "round" },
       });
-      // Ligne orange principale
+      // Tracé
       map.addLayer({
         id: "route-line", type: "line", source: "route",
         paint: { "line-color": "#2EC4A5", "line-width": 7, "line-opacity": 1 },
@@ -260,8 +281,26 @@ export default function MapView({
       });
     });
 
+    // Carte agrandie ou réduite (téléphone) : on recadre le trajet, sauf si on est zoomé sur l'étape
+    let fittedHeight = map.getContainer().clientHeight;
+    let refit: ReturnType<typeof setTimeout> | undefined;
+    map.on("resize", () => {
+      clearTimeout(refit);
+      refit = setTimeout(() => {
+        const height = map.getContainer().clientHeight;
+        if (Math.abs(height - fittedHeight) < 100) return;
+        fittedHeight = height;
+        if (!zoomedRef.current && routeRef.current) fitRoute(map, routeRef.current.coordinates);
+      }, 300);
+    });
+
     mapRef.current = map;
-    return () => { map.remove(); mapRef.current = null; };
+    return () => {
+      clearTimeout(refit);
+      map.remove();
+      mapRef.current = null;
+      stopMarkerRef.current = null;
+    };
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
@@ -280,12 +319,7 @@ export default function MapView({
     const map = mapRef.current;
     if (!map) return;
     if (route && route.coordinates.length > 0) {
-      const lngs = route.coordinates.map(([lng]) => lng);
-      const lats = route.coordinates.map(([, lat]) => lat);
-      map.fitBounds(
-        [[Math.min(...lngs), Math.min(...lats)], [Math.max(...lngs), Math.max(...lats)]],
-        { padding: 60, duration: 600 }
-      );
+      fitRoute(map, route.coordinates);
     } else if (origin && destination) {
       map.fitBounds(
         [[Math.min(origin.lng, destination.lng), Math.min(origin.lat, destination.lat)],
@@ -378,13 +412,18 @@ export default function MapView({
     towns.forEach((group, key) => {
       const el = document.createElement("div");
       el.innerHTML = createPriceHTML(null, false, false, townLabel(group));
-      const popup = new maplibregl.Popup({ offset: [0, -8], maxWidth: "300px", closeButton: false })
-        .setDOMContent(createTownPopup(group, (id) => { popup.remove(); onExpandRef.current(id); }));
+      const content = createTownPopup(group, (id) => { popup.remove(); onExpandRef.current(id); });
+      const popup = new maplibregl.Popup({ offset: [0, -8], maxWidth: "300px", closeButton: false }).setDOMContent(content);
       el.addEventListener("click", (e) => {
         e.stopPropagation();
         const wasOpen = popup.isOpen();
         popupsRef.current.forEach((p) => p.remove());
-        if (!wasOpen) popup.setLngLat([group[0].lng, group[0].lat]).addTo(map);
+        if (wasOpen) return;
+        // Petite carte (téléphone) : liste plus courte, repère ramené au centre
+        const height = map.getContainer().clientHeight;
+        content.style.maxHeight = `${Math.min(260, Math.round(height * 0.42))}px`;
+        popup.setLngLat([group[0].lng, group[0].lat]).addTo(map);
+        if (height < 450) map.easeTo({ center: [group[0].lng, group[0].lat], duration: 400 });
       });
       markersRef.current.set(key, new maplibregl.Marker({ element: el }).setLngLat([group[0].lng, group[0].lat]).addTo(map));
       popupsRef.current.set(key, popup);
@@ -401,26 +440,26 @@ export default function MapView({
         <div class="kw-popup-card" style="width:260px;font-family:system-ui,sans-serif;position:relative;border-radius:18px;overflow:hidden;background:rgba(255,255,255,0.72);backdrop-filter:blur(24px);-webkit-backdrop-filter:blur(24px);">
           <!-- Photo -->
           <div style="width:100%;height:148px;overflow:hidden;position:relative">
-            <img src="${hotel.imageUrl}" style="width:100%;height:100%;object-fit:cover;display:block"
-              onerror="this.src='https://images.unsplash.com/photo-1566073771259-470ec8958588?w=600&h=400&fit=crop'"/>
+            <img src="${esc(hotel.imageUrl)}" style="width:100%;height:100%;object-fit:cover;display:block"
+              onerror="this.src='/hotel-sans-photo.svg'"/>
             <div style="position:absolute;inset:0;background:linear-gradient(to bottom,rgba(0,0,0,0) 50%,rgba(0,0,0,0.28) 100%)"></div>
           </div>
           <!-- Croix — visible au hover via CSS -->
           <button
-            class="kw-close-btn"
-            onclick="window.__kipwayClose('${hotel.id}')"
+            class="kw-close-btn" aria-label="Fermer"
+            onclick="window.__kipwayClose('${esc(hotel.id)}')"
             style="position:absolute;top:10px;right:10px;width:26px;height:26px;border-radius:50%;background:rgba(0,0,0,0.45);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);border:none;cursor:pointer;color:#fff;font-size:13px;font-weight:700;display:flex;align-items:center;justify-content:center;opacity:0;transition:opacity 0.15s,background 0.15s;line-height:1;padding:0"
           >✕</button>
           <!-- Infos -->
           <div style="padding:12px 14px 14px">
-            <div style="font-weight:800;font-size:14px;color:#1B2D4B;margin-bottom:3px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-family:'Nunito',system-ui,sans-serif">${hotel.name}</div>
+            <div style="font-weight:800;font-size:14px;color:#1B2D4B;margin-bottom:3px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-family:'Nunito',system-ui,sans-serif">${esc(hotel.name)}</div>
             <div style="font-size:11px;color:#6B7280;margin-bottom:10px;display:flex;gap:6px;align-items:center">
-              ${hotel.rating ? `<span style="background:rgba(240,210,100,0.22);border:1px solid rgba(240,210,100,0.5);color:#A07000;font-weight:700;padding:1px 7px;border-radius:20px;font-size:11px">★ ${hotel.rating}</span>` : ""}
-              <span>${hotel.city}</span>
+              ${hotel.rating ? `<span style="background:rgba(240,210,100,0.22);border:1px solid rgba(240,210,100,0.5);color:#A07000;font-weight:700;padding:1px 7px;border-radius:20px;font-size:11px">★ ${esc(hotel.rating)}</span>` : ""}
+              <span>${esc(hotel.city)}</span>
             </div>
             <div style="display:flex;justify-content:space-between;align-items:center">
               <span style="font-size:12px;color:#2EC4A5;font-weight:700;background:rgba(46,196,165,0.10);border:1px solid rgba(46,196,165,0.22);padding:3px 9px;border-radius:20px">${detourLabel(hotel.detourMinutes ?? 0)}</span>
-              <button onclick="window.__kipwayExpand('${hotel.id}')" style="padding:7px 16px;border-radius:20px;background:linear-gradient(135deg,#2EC4A5,#72D6BE);color:#fff;border:none;font-size:12px;font-weight:700;cursor:pointer;box-shadow:0 3px 10px rgba(46,196,165,0.4)">Voir →</button>
+              <button onclick="window.__kipwayExpand('${esc(hotel.id)}')" style="padding:7px 16px;border-radius:20px;background:linear-gradient(135deg,#2EC4A5,#72D6BE);color:#fff;border:none;font-size:12px;font-weight:700;cursor:pointer;box-shadow:0 3px 10px rgba(46,196,165,0.4)">Voir →</button>
             </div>
           </div>
         </div>
@@ -432,6 +471,8 @@ export default function MapView({
 
       el.addEventListener("click", (e) => {
         e.stopPropagation();
+        // Carte trop petite pour l'aperçu : on ouvre la fiche
+        if (map.getContainer().clientHeight < 450) { onExpandRef.current(hotel.id); return; }
         onSelectRef.current(hotel.id);
 
         // Ferme les autres popups d'abord
@@ -475,19 +516,42 @@ export default function MapView({
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [hotels]);
 
-  // Update marker style on selection / hover change
+  // Étiquettes de prix : les moins chères d'abord, un simple point si la place est prise
   useEffect(() => {
-    markersRef.current.forEach((marker, id) => {
-      const el = marker.getElement();
-      const town = townsRef.current.get(id);
-      const hotel = hotels.find((h) => h.id === id);
-      const isSelected = town ? town.some((h) => h.id === selectedHotelId) : id === selectedHotelId;
-      const isHovered = town ? town.some((h) => h.id === hoveredHotelId) : id === hoveredHotelId;
-      if (town) el.innerHTML = createPriceHTML(null, isSelected, isHovered, townLabel(town));
-      else if (hotel) el.innerHTML = createPriceHTML(hotel.pricePerNight, isSelected, isHovered);
-      el.style.zIndex = isHovered ? "10" : isSelected ? "5" : "";
-    });
-  }, [selectedHotelId, hoveredHotelId, hotels]);
+    drawMarkersRef.current = () => {
+      const map = mapRef.current;
+      if (!map) return;
+      const items = [...markersRef.current].map(([id, marker]) => {
+        const town = townsRef.current.get(id);
+        const group = town ?? hotels.filter((h) => h.id === id);
+        return {
+          el: marker.getElement(),
+          at: map.project(marker.getLngLat()),
+          label: town ? townLabel(town) : group[0]?.pricePerNight ? `${group[0].pricePerNight} €` : "Hôtel",
+          price: Math.min(...group.map((h) => h.pricePerNight ?? 9999)),
+          selected: group.some((h) => h.id === selectedHotelId),
+          hovered: group.some((h) => h.id === hoveredHotelId),
+        };
+      });
+      items.sort((a, b) => Number(b.hovered) - Number(a.hovered) || Number(b.selected) - Number(a.selected) || a.price - b.price);
+
+      type Box = { x: number; y: number; w: number; h: number }; // centre et taille
+      const taken: Box[] = [];
+      if (stopMarkerRef.current) {
+        const p = map.project(stopMarkerRef.current.getLngLat());
+        taken.push({ x: p.x, y: p.y - 32, w: 72, h: 32 }); // l'heure, au-dessus du point
+      }
+      for (const { el, at, label, selected, hovered } of items) {
+        const box = { x: at.x, y: at.y, w: label.length * 8 + 26, h: 32 };
+        const free = taken.every((t) => Math.abs(t.x - box.x) * 2 >= t.w + box.w || Math.abs(t.y - box.y) * 2 >= t.h + box.h);
+        const full = free || selected || hovered;
+        el.innerHTML = full ? createPriceHTML(null, selected, hovered, label) : DOT_HTML;
+        el.style.zIndex = hovered ? "10" : selected ? "5" : full ? "2" : "1";
+        if (full) taken.push(box);
+      }
+    };
+    drawMarkersRef.current();
+  }, [selectedHotelId, hoveredHotelId, hotels, stopPct]);
 
 
   // Zoom vers le point d'étape quand les hôtels arrivent
@@ -520,6 +584,7 @@ export default function MapView({
         }
         .maplibregl-popup-tip { display: none !important; }
         .kw-popup-card:hover .kw-close-btn { opacity: 1 !important; }
+        @media (hover: none) { .kw-close-btn { opacity: 1 !important; width: 36px !important; height: 36px !important; } }
         .kw-close-btn:hover { background: rgba(0,0,0,0.65) !important; }
       `}</style>
       <div ref={containerRef} style={{ height: "100%", width: "100%", background: "#e8e8e8" }} />

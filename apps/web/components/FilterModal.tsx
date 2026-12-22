@@ -1,8 +1,8 @@
 "use client";
 
-import { useMemo } from "react";
 import { Hotel } from "@/lib/amadeus";
 import { Filters, DEFAULT_FILTERS, ALL_SOURCES, SOURCE_META, HotelSource } from "@/components/FilterBar";
+import { useEscape } from "@/lib/use-escape";
 
 interface FilterModalProps {
   isOpen: boolean;
@@ -11,19 +11,6 @@ interface FilterModalProps {
   onChange: (f: Filters) => void;
   hotels: Hotel[];
   filteredCount: number;
-}
-
-function buildHistogram(hotels: Hotel[], bins = 24): { counts: number[]; min: number; max: number } {
-  const prices = hotels.map((h) => h.pricePerNight).filter((p): p is number => p !== null);
-  if (prices.length === 0) return { counts: Array(bins).fill(0), min: 0, max: 200 };
-  const min = Math.min(...prices);
-  const max = Math.max(...prices);
-  const counts = Array(bins).fill(0);
-  prices.forEach((p) => {
-    const idx = Math.min(bins - 1, Math.floor(((p - min) / (max - min)) * bins));
-    counts[idx]++;
-  });
-  return { counts, min, max };
 }
 
 function SectionTitle({ children }: { children: React.ReactNode }) {
@@ -41,33 +28,12 @@ function Divider() {
   return <div style={{ height: "1px", background: "#f3f4f6", margin: "24px 0" }} />;
 }
 
-function RecoTile({ emoji, label, active, onClick }: {
-  emoji: string; label: string; active: boolean; onClick: () => void;
-}) {
-  return (
-    <button
-      onClick={onClick}
-      style={{
-        display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center",
-        gap: "8px", width: "110px", height: "90px",
-        borderRadius: "14px",
-        border: active ? "2px solid #1B2D4B" : "1.5px solid #e5e7eb",
-        background: active ? "#f8f7f4" : "#fff",
-        cursor: "pointer", transition: "all 0.15s",
-      }}
-    >
-      <span style={{ fontSize: "26px" }}>{emoji}</span>
-      <span style={{ fontSize: "12px", fontWeight: 600, color: "#1B2D4B", textAlign: "center" }}>{label}</span>
-    </button>
-  );
-}
-
 function PillBtn({ label, active, onClick }: { label: string; active: boolean; onClick: () => void }) {
   return (
     <button
       onClick={onClick}
       style={{
-        padding: "8px 16px", borderRadius: "24px",
+        padding: "11px 16px", borderRadius: "24px",
         border: active ? "2px solid #1B2D4B" : "1.5px solid #e5e7eb",
         background: active ? "#1B2D4B" : "#fff",
         color: active ? "#fff" : "#1B2D4B",
@@ -82,14 +48,17 @@ function PillBtn({ label, active, onClick }: { label: string; active: boolean; o
 export default function FilterModal({
   isOpen, onClose, filters, onChange, hotels, filteredCount,
 }: FilterModalProps) {
-  const histogram = useMemo(() => buildHistogram(hotels), [hotels]);
-  const maxBinCount = Math.max(...histogram.counts, 1);
+  useEscape(isOpen, onClose);
+  // Un critère sans donnée viderait la liste : on ne le propose pas
+  const hasRatings = hotels.some((h) => h.rating !== null);
+  const sources = ALL_SOURCES.filter((src) => hotels.some((h) => h.source === src));
 
   const hasActive =
     filters.maxPrice !== null ||
     filters.maxDetourMin !== null ||
     filters.minRating !== null ||
-    filters.sortBy !== "default";
+    filters.sortBy !== "default" ||
+    filters.sources.length < DEFAULT_FILTERS.sources.length;
 
   if (!isOpen) return null;
 
@@ -107,12 +76,12 @@ export default function FilterModal({
       />
 
       {/* Panel */}
-      <div style={{
+      <div className="kw-modal" role="dialog" aria-modal="true" aria-label="Filtres" style={{
         position: "fixed",
         top: "50%", left: "50%",
         transform: "translate(-50%, -50%)",
         width: "min(560px, calc(100vw - 40px))",
-        maxHeight: "88vh",
+        maxHeight: "88dvh",
         background: "#FFFFFF",
         borderRadius: "20px",
         boxShadow: "0 24px 80px rgba(0,0,0,0.22)",
@@ -130,8 +99,10 @@ export default function FilterModal({
         }}>
           <button
             onClick={onClose}
+            aria-label="Fermer"
+            autoFocus
             style={{
-              width: "32px", height: "32px", borderRadius: "50%",
+              width: "40px", height: "40px", borderRadius: "50%",
               border: "1.5px solid #e5e7eb", background: "none",
               cursor: "pointer", fontSize: "18px", lineHeight: 1,
               display: "flex", alignItems: "center", justifyContent: "center",
@@ -146,7 +117,7 @@ export default function FilterModal({
           }}>
             Filtres
           </span>
-          <div style={{ width: "32px" }} />
+          <div style={{ width: "40px" }} />
         </div>
 
         {/* Scrollable body */}
@@ -154,36 +125,21 @@ export default function FilterModal({
 
           {/* Détour */}
           <SectionTitle>Détour</SectionTitle>
-          <label style={{
-            display: "flex", alignItems: "flex-start", gap: "14px",
-            cursor: "pointer", padding: "16px",
-            background: filters.maxDetourMin === null ? "rgba(46,196,165,0.05)" : "#F8F7F4",
-            borderRadius: "16px",
-            border: filters.maxDetourMin === null ? "1.5px solid rgba(46,196,165,0.2)" : "1.5px solid transparent",
-            transition: "all 0.15s",
-          }}>
-            <div style={{ position: "relative", marginTop: "2px", flexShrink: 0 }}>
-              <input
-                type="checkbox"
-                checked={filters.maxDetourMin === null}
-                onChange={(e) => onChange({
-                  ...filters,
-                  maxDetourMin: e.target.checked ? null : 5,
-                })}
-                style={{ width: "20px", height: "20px", accentColor: "#2EC4A5", cursor: "pointer" }}
+          <div style={{ display: "flex", gap: "8px", flexWrap: "wrap" }}>
+            {([
+              { label: "Peu importe", value: null },
+              { label: "5 min max", value: 5 },
+              { label: "15 min max", value: 15 },
+              { label: "30 min max", value: 30 },
+            ] as { label: string; value: number | null }[]).map((opt) => (
+              <PillBtn
+                key={String(opt.value)}
+                label={opt.label}
+                active={filters.maxDetourMin === opt.value}
+                onClick={() => onChange({ ...filters, maxDetourMin: opt.value })}
               />
-            </div>
-            <div>
-              <div style={{ fontSize: "14px", fontWeight: 700, color: "#1B2D4B", marginBottom: "4px" }}>
-                Je suis prêt à faire un détour pour des expériences mémorables
-              </div>
-              <div style={{ fontSize: "12px", color: "#6B7280", lineHeight: "1.5" }}>
-                {filters.maxDetourMin === null
-                  ? "Tous les hôtels s'affichent, même ceux avec un détour."
-                  : "Seuls les hôtels proches de votre route s'affichent (≤ 5 min de détour)."}
-              </div>
-            </div>
-          </label>
+            ))}
+          </div>
 
           <Divider />
 
@@ -212,7 +168,7 @@ export default function FilterModal({
                 >
                   <span style={{ fontSize: "16px" }}>{opt.emoji}</span>
                   <span style={{ fontSize: "13px", fontWeight: 700, color: active ? "#fff" : "#1B2D4B" }}>{opt.label}</span>
-                  <span style={{ fontSize: "11px", color: active ? "rgba(255,255,255,0.6)" : "#9CA3AF" }}>{opt.sub}</span>
+                  <span style={{ fontSize: "11px", color: active ? "rgba(255,255,255,0.6)" : "#6B7280" }}>{opt.sub}</span>
                 </button>
               );
             })}
@@ -220,6 +176,7 @@ export default function FilterModal({
 
           <Divider />
 
+          {hasRatings && (<>
           {/* Note */}
           <SectionTitle>Note minimale</SectionTitle>
           <div style={{ display: "flex", gap: "8px", flexWrap: "wrap" }}>
@@ -238,11 +195,13 @@ export default function FilterModal({
           </div>
 
           <Divider />
+          </>)}
 
+          {sources.length > 1 && (<>
           {/* Annonceurs */}
-          <SectionTitle>Annonceurs</SectionTitle>
+          <SectionTitle>Sites de réservation</SectionTitle>
           <div style={{ display: "flex", flexDirection: "column", gap: "10px" }}>
-            {ALL_SOURCES.map((src: HotelSource) => {
+            {sources.map((src: HotelSource) => {
               const meta = SOURCE_META[src];
               const active = filters.sources.includes(src);
               const toggle = () => {
@@ -290,16 +249,17 @@ export default function FilterModal({
           </div>
 
           <Divider />
+          </>)}
 
           {/* Tri */}
           <SectionTitle>Trier par</SectionTitle>
           <div style={{ display: "flex", flexDirection: "column" }}>
             {([
-              { label: "Recommandés", value: "default" },
+              { label: "Ordre par défaut", value: "default" },
               { label: "Prix croissant", value: "price_asc" },
               { label: "Meilleure note", value: "rating_desc" },
               { label: "Moins de détour", value: "detour_asc" },
-            ] as { label: string; value: Filters["sortBy"] }[]).map((opt, i, arr) => (
+            ] as { label: string; value: Filters["sortBy"] }[]).filter((opt) => hasRatings || opt.value !== "rating_desc").map((opt, i, arr) => (
               <button
                 key={opt.value}
                 onClick={() => onChange({ ...filters, sortBy: opt.value })}
@@ -344,7 +304,7 @@ export default function FilterModal({
               background: "none", border: "none",
               cursor: hasActive ? "pointer" : "default",
               fontSize: "13px", fontWeight: 600,
-              color: hasActive ? "#1B2D4B" : "#9ca3af",
+              color: hasActive ? "#1B2D4B" : "#6B7280",
               textDecoration: hasActive ? "underline" : "none",
               padding: "8px 0",
             }}

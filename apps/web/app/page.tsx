@@ -3,7 +3,7 @@
 import { useRouter } from "next/navigation";
 import SearchBar from "@/components/SearchBar";
 import Logo from "@/components/Logo";
-import TutorialRoute from "@/components/home/TutorialRoute";
+import TutorialRoute, { STEPS } from "@/components/home/TutorialRoute";
 
 interface Place { name: string; lat: number; lng: number; }
 
@@ -20,7 +20,7 @@ export default function HomePage() {
   }
 
   return (
-    <div style={{ height: "100vh", overflowY: "auto", overflowX: "hidden", scrollbarGutter: "stable", background: "#D6EEFF", fontFamily: "var(--font-inter,'Inter'),sans-serif" }}>
+    <div style={{ minHeight: "100dvh", overflowX: "clip", background: "#D6EEFF", fontFamily: "var(--font-inter,'Inter'),sans-serif" }}>
 
       {/* ── HEADER ── */}
       <header className="kw-home-header" style={{
@@ -28,17 +28,17 @@ export default function HomePage() {
         background: "rgba(214,238,255,0.88)",
         backdropFilter: "blur(12px)",
         WebkitBackdropFilter: "blur(12px)",
-        padding: "0 clamp(24px,6vw,80px)", height: "150px",
+        padding: "0 clamp(24px,6vw,80px)", height: "112px",
         display: "flex", alignItems: "center", justifyContent: "space-between",
       }}>
         <div style={{ position: "absolute", top: 0, left: 0, right: 0, height: "3px", background: "linear-gradient(90deg, #2EC4A5, #72D6BE, #2D4A70)" }} />
-        <a href="/" style={{ display: "flex", alignItems: "center", textDecoration: "none" }}>
+        <a href="/" aria-label="Kipway, accueil" style={{ display: "flex", alignItems: "center", textDecoration: "none" }}>
           <Logo size={64} />
         </a>
       </header>
 
-      <div className="kw-hero" style={{ position: "relative" }}>
-        <div id="comment-ca-marche"><TutorialRoute hideHeader /></div>
+      <div className="kw-hero" id="comment-ca-marche" style={{ position: "relative" }}>
+        <div className="kw-hero-art"><TutorialRoute hideHeader /></div>
 
         <div className="kw-hero-text" style={{
           position: "absolute",
@@ -71,12 +71,25 @@ export default function HomePage() {
             marginBottom: "28px",
             pointerEvents: "none",
           }}>
-            Entrez deux villes. La route s&apos;affiche, les hôtels avec.
+            Entrez un départ et une arrivée. La route s&apos;affiche, les hôtels avec.
           </p>
           <div style={{ width: "100%", maxWidth: "860px", pointerEvents: "all" }}>
             <SearchBar onSearch={handleSearch} loading={false} />
           </div>
         </div>
+
+        {/* Petits écrans : les étapes de l'illustration y seraient illisibles */}
+        <ol className="kw-steps">
+          {STEPS.map((step) => (
+            <li key={step.number}>
+              <span style={{ background: step.color }}>{Number(step.number)}</span>
+              <div>
+                <strong>{step.title}</strong>
+                <p>{step.desc}</p>
+              </div>
+            </li>
+          ))}
+        </ol>
       </div>
 
       <div style={{ height: "80px", background: "linear-gradient(to bottom, #A7E7D6, #2EC4A5)" }} />
@@ -94,7 +107,7 @@ export default function HomePage() {
         }}>
           Prêt pour votre prochain road trip ?
         </h2>
-        <p style={{ fontSize: "16px", color: "rgba(255,255,255,0.75)", marginBottom: "40px" }}>
+        <p style={{ fontSize: "16px", color: "#fff", marginBottom: "40px" }}>
           Entrez votre itinéraire ci-dessous. C&apos;est tout.
         </p>
         <div style={{ maxWidth: "820px", margin: "0 auto" }}>
@@ -123,10 +136,10 @@ export default function HomePage() {
                 fontWeight: 900, fontSize: "clamp(22px,2.5vw,32px)",
                 color: "#1B2D4B", marginBottom: "12px", lineHeight: 1.15, letterSpacing: "-0.02em",
               }}>
-                Référencez votre établissement sur KipWay
+                Référencez votre établissement sur Kipway
               </h3>
               <p style={{ fontSize: "14px", color: "#6B7280", lineHeight: 1.7, marginBottom: "28px", maxWidth: "460px" }}>
-                Hôtel, auberge, chambre d&apos;hôtes, gîte : rejoignez KipWay et soyez visible auprès des voyageurs road trip.
+                Hôtel, auberge, chambre d&apos;hôtes, gîte : rejoignez Kipway et soyez visible auprès des voyageurs road trip.
               </p>
               <a href="mailto:contact@kipway.fr" style={{
                 display: "inline-flex", alignItems: "center", gap: "8px",
@@ -157,26 +170,26 @@ export default function HomePage() {
             <Logo size={36} />
           </div>
           <div>
-            <div style={{ fontSize: "11px", fontWeight: 700, color: "#9CA3AF", letterSpacing: "1px", textTransform: "uppercase", marginBottom: "14px" }}>Produit</div>
-            <nav style={{ display: "flex", flexDirection: "column", gap: "10px" }}>
+            <div style={{ fontSize: "11px", fontWeight: 700, color: "#6B7280", letterSpacing: "1px", textTransform: "uppercase", marginBottom: "14px" }}>Produit</div>
+            <nav style={{ display: "flex", flexDirection: "column", gap: "6px" }}>
               {[{ label: "Accueil", href: "/" }, { label: "Comment ça marche", href: "#comment-ca-marche" }, { label: "Référencer mon hébergement ↗", href: "mailto:contact@kipway.fr" }].map(l => (
-                <a key={l.label} href={l.href} style={{ fontSize: "13px", color: "#6B7280", textDecoration: "none" }}>{l.label}</a>
+                <a key={l.label} href={l.href} style={{ fontSize: "14px", color: "#4B5563", textDecoration: "none", padding: "4px 0" }}>{l.label}</a>
               ))}
             </nav>
           </div>
           <div>
-            <div style={{ fontSize: "11px", fontWeight: 700, color: "#9CA3AF", letterSpacing: "1px", textTransform: "uppercase", marginBottom: "14px" }}>Légal</div>
-            <nav style={{ display: "flex", flexDirection: "column", gap: "10px" }}>
+            <div style={{ fontSize: "11px", fontWeight: 700, color: "#6B7280", letterSpacing: "1px", textTransform: "uppercase", marginBottom: "14px" }}>Légal</div>
+            <nav style={{ display: "flex", flexDirection: "column", gap: "6px" }}>
               {[{ label: "Mentions légales", href: "/mentions-legales" }, { label: "Confidentialité", href: "/confidentialite" }].map(l => (
-                <a key={l.href} href={l.href} style={{ fontSize: "13px", color: "#6B7280", textDecoration: "none" }}>{l.label}</a>
+                <a key={l.href} href={l.href} style={{ fontSize: "14px", color: "#4B5563", textDecoration: "none", padding: "4px 0" }}>{l.label}</a>
               ))}
             </nav>
           </div>
         </div>
 
         <div style={{ borderTop: "1px solid rgba(0,0,0,0.07)", padding: "16px clamp(24px,6vw,80px)", display: "flex", alignItems: "center", justifyContent: "space-between", flexWrap: "wrap", gap: "8px" }}>
-          <span style={{ fontSize: "12px", color: "#9CA3AF" }}>© 2026 Kipway · Tous droits réservés</span>
-          <span style={{ fontSize: "12px", color: "#D1D5DB" }}>Données cartographiques © OpenStreetMap contributors</span>
+          <span style={{ fontSize: "12px", color: "#6B7280" }}>© {new Date().getFullYear()} Kipway · Tous droits réservés</span>
+          <span style={{ fontSize: "12px", color: "#6B7280" }}>Données cartographiques © OpenStreetMap contributors</span>
         </div>
       </footer>
 

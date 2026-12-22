@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import LegalPage from "@/components/LegalPage";
 
-export const metadata: Metadata = { title: "Confidentialité · Kipway" };
+export const metadata: Metadata = { title: "Confidentialité · Kipway", alternates: { canonical: "/confidentialite" } };
 
 export default function Confidentialite() {
   return (

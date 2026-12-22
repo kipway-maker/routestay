@@ -164,7 +164,7 @@ async function fetchHotels(
       .slice(0, 10);
 
     const imageUrl = photos[0]
-      ?? "https://images.unsplash.com/photo-1566073771259-470ec8958588?w=600&h=400&fit=crop";
+      ?? "/hotel-sans-photo.svg";
 
     // URL directe Hotels.com avec dates déjà incluses
     const directUrl: string = item.cardLink?.resource?.value ?? "";
@@ -205,26 +205,16 @@ async function fetchHotels(
             const n = parseFloat(String(raw).replace(/[^0-9.]/g, ""));
             if (!isNaN(n) && n > 0) return Math.round((n > 5 ? n / 2 : n) * 10) / 10;
           }
-          // Fallback : étoiles de l'hôtel (star rating sur 5)
-          const stars = item.star ?? item.starRating?.star ?? item.hotelStarRating ?? null;
-          if (stars != null) {
-            const n = parseFloat(String(stars));
-            if (!isNaN(n) && n > 0) return Math.round(Math.min(n, 5) * 10) / 10;
-          }
           return null;
         } catch { return null; }
       })(),
       imageUrl,
-      images:              photos.length >= 2 ? photos : [
-        imageUrl,
-        "https://images.unsplash.com/photo-1631049307264-da0ec9d70304?w=600&h=400&fit=crop",
-        "https://images.unsplash.com/photo-1618773928121-c32242e63f39?w=600&h=400&fit=crop",
-      ],
+      images:              photos.length ? photos : [imageUrl],
       checkinDeadline:     null,
       hasEVCharger:        false,
       accommodationType:   "hotel",
       source:              "hotels_com" as any,
-      bookingUrl:          directUrl,  // URL Hotels.com directe avec dates
+      bookingUrl:          directUrl || `https://fr.hotels.com/Hotel-Search?destination=${encodeURIComponent(name)}`,
       address:             "",
     });
   }

@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState, useCallback, useRef } from "react";
+import { useEscape } from "@/lib/use-escape";
 
 const COOKIE_NAME = "kw_tutorial_done_v1";
 const PAD = 14;
@@ -10,7 +11,7 @@ const STEPS = [
   {
     selector: '[data-tutorial="timeline"]',
     emoji: "👆",
-    title: "Placez votre étape sur la ligne",
+    title: "Déplacez votre étape",
     body: "Glissez le curseur ou cliquez sur la ligne du temps pour choisir l'heure de votre pause.",
     side: "bottom" as "top" | "bottom" | "left" | "right",
   },
@@ -18,14 +19,14 @@ const STEPS = [
     selector: '[data-tutorial="map"]',
     emoji: "🗺️",
     title: "Ou cliquez sur la carte",
-    body: "Cliquez n'importe où sur le trajet rouge — le pin se déplace et la recherche se relance.",
+    body: "Cliquez n'importe où sur le trajet : l'étape se déplace et la recherche se relance.",
     side: "left" as "top" | "bottom" | "left" | "right",
   },
   {
     selector: '[data-tutorial="hotels"]',
     emoji: "🏨",
     title: "Les hôtels apparaissent ici",
-    body: "Une fois votre étape posée, les meilleurs hôtels à proximité s'affichent dans cette liste.",
+    body: "Les hôtels proches de votre étape s'affichent dans cette liste, avec le prix et le détour.",
     side: "right" as "top" | "bottom" | "left" | "right",
   },
 ];
@@ -70,6 +71,15 @@ export default function SpotlightTutorial({ ready }: { ready: boolean }) {
     setStep(null);
     setRect(null);
   }, []);
+
+  // La bulle est placée en pixels : un changement de taille la décalerait
+  useEffect(() => {
+    if (step === null) return;
+    const remeasure = () => setRect(measure(step));
+    window.addEventListener("resize", remeasure);
+    return () => window.removeEventListener("resize", remeasure);
+  }, [step]);
+  useEscape(step !== null, dismiss);
 
   // Navigation : mesure directement le prochain élément → transition CSS fluide sans reset
   const goTo = useCallback((idx: number) => {
@@ -197,6 +207,7 @@ export default function SpotlightTutorial({ ready }: { ready: boolean }) {
         {/* Fermer */}
         <button
           onClick={dismiss}
+          aria-label="Fermer"
           style={{
             position: "absolute", top: 12, right: 14,
             background: "none", border: "none", cursor: "pointer",

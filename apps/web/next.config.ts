@@ -17,6 +17,16 @@ if (typeof globalThis.localStorage !== "undefined" && typeof (globalThis.localSt
 
 const nextConfig: NextConfig = {
   transpilePackages: ["@routestay/ui", "@routestay/core"],
+  poweredByHeader: false,
+  headers: async () => [{
+    source: "/:path*",
+    headers: [
+      { key: "X-Content-Type-Options", value: "nosniff" },
+      { key: "X-Frame-Options", value: "DENY" },
+      { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
+      { key: "Permissions-Policy", value: "camera=(), microphone=(), geolocation=()" },
+    ],
+  }],
   // Maquettes d'essai : non accessibles en ligne
   redirects: async () =>
     process.env.NODE_ENV === "production"

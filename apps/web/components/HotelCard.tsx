@@ -57,7 +57,8 @@ export default function HotelCard({ hotel, selected, onSelect, estimatedArrival 
   const isLate  = !!(estimatedArrival && hotel.checkinDeadline && timeToMin(estimatedArrival) > timeToMin(hotel.checkinDeadline));
   const isTight = !isLate && !!(estimatedArrival && hotel.checkinDeadline && timeToMin(hotel.checkinDeadline) - timeToMin(estimatedArrival) <= 60);
 
-  const onMove = useCallback((e: React.MouseEvent<HTMLDivElement>) => {
+  const onMove = useCallback((e: React.PointerEvent<HTMLDivElement>) => {
+    if (e.pointerType !== "mouse") return;
     const r = cardRef.current!.getBoundingClientRect();
     const mx = e.clientX - r.left, my = e.clientY - r.top;
     const cx = r.width / 2,       cy = r.height / 2;
@@ -73,14 +74,16 @@ export default function HotelCard({ hotel, selected, onSelect, estimatedArrival 
   return (
     <div
       ref={cardRef}
+      className="kw-card"
+      role="button"
+      tabIndex={0}
       onClick={() => onSelect(hotel.id)}
-      onMouseMove={onMove}
-      onMouseLeave={onLeave}
+      onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); onSelect(hotel.id); } }}
+      onPointerMove={onMove}
+      onPointerLeave={onLeave}
       style={{
         position: "relative",
-        background: "rgba(255,255,255,0.18)",
-        backdropFilter: "blur(36px)",
-        WebkitBackdropFilter: "blur(36px)",
+        background: "#fff",
         borderRadius: "18px",
         overflow: "hidden",
         cursor: "pointer",
@@ -88,7 +91,7 @@ export default function HotelCard({ hotel, selected, onSelect, estimatedArrival 
           ? "1.5px solid rgba(46,196,165,0.7)"
           : isTight
           ? "1.5px solid rgba(245,158,11,0.6)"
-          : "1px solid rgba(255,255,255,0.38)",
+          : "1px solid rgba(0,0,0,0.05)",
         boxShadow: selected
           ? "0 16px 48px rgba(46,196,165,0.30), inset 0 1px 0 rgba(255,255,255,0.5)"
           : "0 4px 24px rgba(0,0,0,0.07), inset 0 1px 0 rgba(255,255,255,0.45)",
@@ -116,6 +119,7 @@ export default function HotelCard({ hotel, selected, onSelect, estimatedArrival 
 
       {/* ── Photos (carrousel position-based) ── */}
       <div
+        className="kw-card-photo"
         style={{ position: "relative", width: "100%", paddingBottom: "60%" }}
         onMouseEnter={() => setPhotoHover(true)}
         onMouseLeave={() => { setPhotoHover(false); setPhotoIdx(0); }}
@@ -126,24 +130,20 @@ export default function HotelCard({ hotel, selected, onSelect, estimatedArrival 
           setPhotoIdx(Math.min(photoCount - 1, Math.floor(pct * photoCount)));
         }}
       >
-        {images.map((src, i) => (
+        {images.map((src, i) => (i === 0 || photoHover) && (
           <img
             key={i}
             src={src}
-            alt={`${hotel.name} — photo ${i + 1}`}
+            alt=""
             style={{
               position: "absolute", inset: 0, width: "100%", height: "100%", objectFit: "cover",
               opacity: i === photoIdx ? 1 : 0,
               transition: "opacity 0.2s ease",
             }}
             loading="lazy"
-            onError={(e) => { (e.currentTarget as HTMLImageElement).src = "https://images.unsplash.com/photo-1566073771259-470ec8958588?w=600&h=400&fit=crop"; }}
+            onError={(e) => { (e.currentTarget as HTMLImageElement).src = "/hotel-sans-photo.svg"; }}
           />
         ))}
-
-        {/* Overlay gradient bas */}
-        <div style={{ position: "absolute", bottom: 0, left: 0, right: 0, height: "60%", background: "linear-gradient(to top, rgba(0,0,0,0.45), transparent)", pointerEvents: "none" }} />
-
 
         {/* Dots navigation */}
         {photoCount > 1 && photoHover && (
@@ -172,33 +172,16 @@ export default function HotelCard({ hotel, selected, onSelect, estimatedArrival 
           )}
         </div>
 
-        {/* Prix bas-droit sur photo */}
-        {hotel.pricePerNight && (
-          <div style={{
-            position: "absolute", bottom: "10px", right: "10px", zIndex: 1,
-            background: selected ? "rgba(46,196,165,0.88)" : "rgba(255,255,255,0.22)",
-            backdropFilter: "blur(20px)",
-            WebkitBackdropFilter: "blur(20px)",
-            border: selected ? "1px solid rgba(46,196,165,0.6)" : "1px solid rgba(255,255,255,0.55)",
-            borderRadius: "12px",
-            padding: "5px 12px",
-            boxShadow: "inset 0 1px 0 rgba(255,255,255,0.5)",
-          }}>
-            <span style={{ fontSize: "14px", fontWeight: 900, color: selected ? "#fff" : "#fff", letterSpacing: "-0.3px" }}>
-              {hotel.pricePerNight} €
-            </span>
-          </div>
-        )}
       </div>
 
       {/* ── Infos ── */}
-      <div style={{ padding: "12px 13px 14px", position: "relative", zIndex: 1 }}>
+      <div className="kw-card-info" style={{ padding: "12px 13px 14px", position: "relative", zIndex: 1 }}>
 
         {/* Nom */}
         <div style={{
           fontSize: "14px", fontWeight: 800, color: "#1B2D4B",
-          marginBottom: "3px", whiteSpace: "nowrap",
-          overflow: "hidden", textOverflow: "ellipsis",
+          marginBottom: "3px", lineHeight: 1.25,
+          overflow: "hidden", display: "-webkit-box", WebkitLineClamp: 2, WebkitBoxOrient: "vertical",
           fontFamily: "var(--font-nunito), sans-serif",
         }}>
           {hotel.name}
@@ -206,7 +189,7 @@ export default function HotelCard({ hotel, selected, onSelect, estimatedArrival 
 
         {/* Ville + note */}
         <div style={{ display: "flex", alignItems: "center", gap: "6px", marginBottom: "10px" }}>
-          <span style={{ fontSize: "11px", color: "rgba(27,45,75,0.55)", fontWeight: 500 }}>
+          <span style={{ fontSize: "12px", color: "#5B6575", fontWeight: 500 }}>
             📍 {hotel.city || "Commune non précisée"}
           </span>
           {hotel.rating && (
@@ -219,7 +202,7 @@ export default function HotelCard({ hotel, selected, onSelect, estimatedArrival 
         {/* Badges détour + EV */}
         <div style={{ display: "flex", gap: "6px", flexWrap: "wrap", marginBottom: "8px" }}>
           {hotel.detourMinutes !== null && (
-            <GlassPill color="rgba(45,74,112,0.20)" border="rgba(45,74,112,0.45)" textColor="#2A7090">
+            <GlassPill color="#EAF1F5" border="#D3E0E8" textColor="#1F5A75">
               {detourLabel(hotel.detourMinutes)}
             </GlassPill>
           )}
@@ -270,7 +253,7 @@ export default function HotelCard({ hotel, selected, onSelect, estimatedArrival 
               fontSize: "16px", fontWeight: 900, color: "#1B2D4B",
               fontFamily: "var(--font-nunito), sans-serif",
             }}>{hotel.pricePerNight} €</span>
-            <span style={{ fontSize: "11px", color: "rgba(27,45,75,0.45)", fontWeight: 500 }}>/ nuit</span>
+            <span style={{ fontSize: "12px", color: "#5B6575", fontWeight: 500 }}>/ nuit</span>
           </div>
         )}
       </div>

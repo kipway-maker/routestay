@@ -62,11 +62,11 @@ function PinIcon({ name, color }: { name: IconName; color: string }) {
 }
 
 // ── Data ──────────────────────────────────────────────────────
-const STEPS = [
-  { number:"01", icon:"itinerary" as const, color:"#2EC4A5", title:"Entrez deux villes",           desc:"Une ville de départ, une d'arrivée. La route se calcule en quelques secondes." },
-  { number:"02", icon:"filter"    as const, color:"#2D4A70", title:"Personnalisez la recherche",   desc:"Budget, borne EV, note, détour. Filtrez jusqu'au bon hôtel." },
-  { number:"03", icon:"map"       as const, color:"#2EC4A5", title:"Cherchez sur l'itinéraire",    desc:"Cliquez sur votre route pour voir les hôtels à cette étape." },
-  { number:"04", icon:"car"       as const, color:"#2D4A70", title:"Partez en voyage",             desc:"Réservez en un clic. La route vous attend." },
+export const STEPS = [
+  { number:"01", icon:"itinerary" as const, color:"#2EC4A5", title:"Entrez votre trajet",          desc:"Un départ, une arrivée : ville ou adresse. La route se calcule en quelques secondes." },
+  { number:"02", icon:"filter"    as const, color:"#2D4A70", title:"Affinez la recherche",         desc:"Budget, détour, ordre d'affichage : gardez seulement les hôtels qui vous vont." },
+  { number:"03", icon:"map"       as const, color:"#2EC4A5", title:"Déplacez votre étape",         desc:"Les hôtels s'affichent à mi-parcours. Glissez l'étape pour chercher ailleurs." },
+  { number:"04", icon:"car"       as const, color:"#2D4A70", title:"Partez en voyage",             desc:"Réservez sur le site de l'annonce. La route vous attend." },
 ];
 
 const PINS = [
@@ -788,12 +788,12 @@ function StepCard({
 }: {
   step: typeof STEPS[0]; x: number; y: number; align: "left"|"right"; cardYOffset?: number;
 }) {
-  const cw = 168, ch = 40;
+  const cw = 184, ch = 44;
   const cx = align === "right" ? x + ICON_R + 14 : x - ICON_R - 14 - cw;
   const cy = (y + cardYOffset) - ch / 2;
 
   return (
-    <g>
+    <g className="kw-step-card">
       {/* Connecteur tirets */}
       <line
         x1={align === "right" ? x + ICON_R : x - ICON_R} y1={y}
@@ -805,14 +805,14 @@ function StepCard({
         fill="rgba(255,255,255,0.93)"
         style={{ filter: "drop-shadow(0 2px 8px rgba(0,0,0,0.08))" }}/>
       {/* Badge numéro */}
-      <rect x={cx+10} y={cy+10} width={22} height={20} rx="6" fill={step.color} opacity="0.12"/>
-      <text x={cx+21} y={cy+22.5} textAnchor="middle"
-        fontFamily="'Nunito',sans-serif" fontWeight="900" fontSize="7" fill={step.color}>
+      <rect x={cx+10} y={cy+11} width={24} height={22} rx="6" fill={step.color} opacity="0.12"/>
+      <text x={cx+22} y={cy+25} textAnchor="middle"
+        fontFamily="'Nunito',sans-serif" fontWeight="900" fontSize="9" fill={step.color}>
         {step.number}
       </text>
       {/* Titre */}
-      <text x={cx+38} y={cy+22.5}
-        fontFamily="'Nunito',sans-serif" fontWeight="800" fontSize="8" fill="#1B2D4B">
+      <text x={cx+42} y={cy+25.5}
+        fontFamily="'Nunito',sans-serif" fontWeight="800" fontSize="11" fill="#1B2D4B">
         {step.title}
       </text>
     </g>
@@ -852,7 +852,7 @@ export default function TutorialRoute({ hideHeader=false, hideStepCards=false }:
         </div>
       )}
       <div style={{ width:"100%", overflow:"hidden" }}>
-        <svg viewBox="0 0 800 1540" style={{ width:"100%", height:"auto", display:"block" }} preserveAspectRatio="xMidYMid meet">
+        <svg viewBox="0 0 800 1540" aria-hidden="true" style={{ width:"100%", height:"auto", display:"block" }} preserveAspectRatio="xMidYMid meet">
           <defs>
             <linearGradient id="skyGrad" x1="0" y1="0" x2="0" y2="1">
               <stop offset="0%"   stopColor="#D6EEFF"/>
@@ -929,7 +929,7 @@ export default function TutorialRoute({ hideHeader=false, hideStepCards=false }:
           {!hideStepCards && PINS.map((pin, i) => (
             <StepCard
               key={i} step={STEPS[i]} x={pin.x} y={pin.y} align={cardAligns[i]}
-              cardYOffset={i === 0 ? -60 : 0}
+              cardYOffset={i === 0 ? -50 : 0}
             />
           ))}
 

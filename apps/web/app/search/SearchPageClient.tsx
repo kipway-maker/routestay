@@ -9,11 +9,12 @@ import Logo from "@/components/Logo";
 import HotelCard from "@/components/HotelCard";
 import { Filters, DEFAULT_FILTERS } from "@/components/FilterBar";
 import FilterModal from "@/components/FilterModal";
-import FocusPointBand from "@/components/FocusPointBand";
+import StopTimeline from "@/components/StopTimeline";
 import HotelDetailOverlay from "@/components/HotelDetailOverlay";
 import SpotlightTutorial from "@/components/SpotlightTutorial";
 import { Hotel } from "@/lib/amadeus";
 import { estimateDetourMinutes, pointAtPct } from "@/lib/route-utils";
+import { todayISO } from "@/lib/dates";
 
 const MapView = nextDynamic(() => import("@/components/MapView"), { ssr: false });
 
@@ -28,18 +29,6 @@ function addMinutes(hhmm: string, minutes: number): string {
   const [h, m] = hhmm.split(":").map(Number);
   const total = h * 60 + m + minutes;
   return `${String(Math.floor(total / 60) % 24).padStart(2, "0")}:${String(total % 60).padStart(2, "0")}`;
-}
-
-function SkeletonCard() {
-  return (
-    <div style={{ background: "#fff", borderRadius: "16px", overflow: "hidden", boxShadow: "0 2px 8px rgba(0,0,0,0.07)" }}>
-      <div style={{ width: "100%", paddingBottom: "66%", background: "#e5e7eb", animation: "pulse 1.5s infinite" }} />
-      <div style={{ padding: "12px 14px" }}>
-        <div style={{ height: "14px", background: "#e5e7eb", borderRadius: "6px", marginBottom: "8px", width: "70%", animation: "pulse 1.5s infinite" }} />
-        <div style={{ height: "12px", background: "#e5e7eb", borderRadius: "6px", width: "45%", animation: "pulse 1.5s infinite" }} />
-      </div>
-    </div>
-  );
 }
 
 function CarLoader({ label = "Recherche en cours…" }: { label?: string }) {
@@ -160,30 +149,13 @@ function CarLoader({ label = "Recherche en cours…" }: { label?: string }) {
   );
 }
 
-const ACCOM_TABS = [
-  { value: null,       label: "Tous",     emoji: "🌍" },
-  { value: "hotel",    label: "Hôtel",    emoji: "🏨" },
-  { value: "bb",       label: "B&B",      emoji: "🏡" },
-  { value: "auberge",  label: "Auberge",  emoji: "🏔️" },
-  { value: "camping",  label: "Camping",  emoji: "⛺" },
-] as const;
-
-function getGridCols(pct: number): string {
-  // minmax(0, 1fr) au lieu de 1fr pour éviter que le texte "nowrap" force les colonnes à déborder
-  if (pct < 32) return "minmax(0, 1fr)";
-  if (pct < 46) return "repeat(2, minmax(0, 1fr))";
-  if (pct < 62) return "repeat(3, minmax(0, 1fr))";
-  if (pct < 74) return "repeat(4, minmax(0, 1fr))";
-  return "repeat(5, minmax(0, 1fr))";
-}
-
 function activeFilterCount(f: Filters): number {
   let n = 0;
   if (f.maxPrice !== null) n++;
   if (f.maxDetourMin !== null) n++;
   if (f.minRating !== null) n++;
   if (f.sortBy !== "default") n++;
-if (f.routePosition !== "all") n++;
+  if (f.sources.length < DEFAULT_FILTERS.sources.length) n++;
   return n;
 }
 
@@ -232,38 +204,31 @@ export default function SearchPageClient() {
   const [filters, setFilters] = useState<Filters>(DEFAULT_FILTERS);
   const [departureTime, setDepartureTime] = useState<string>(getNowHHMM());
   const [departureDate, setDepartureDate] = useState<string>(() => {
-    const today = new Date().toISOString().split("T")[0];
-    if (typeof window !== "undefined") {
-      const p = new URLSearchParams(window.location.search).get("date");
-      // Vieux lien partagé : une date passée devient aujourd'hui
-      if (p && /^\d{4}-\d{2}-\d{2}$/.test(p) && p > today) return p;
-    }
-    return today;
+    const today = todayISO();
+    const asked = searchParams.get("date");
+    // Vieux lien partagé : une date passée devient aujourd'hui
+    return asked && /^\d{4}-\d{2}-\d{2}$/.test(asked) && asked > today ? asked : today;
   });
   const [filterModalOpen, setFilterModalOpen] = useState(false);
   const [expandedHotelId, setExpandedHotelId] = useState<string | null>(null);
   // Point d'étape : position sur la route (0–100), null avant le premier chargement
   const [stopPct, setStopPct] = useState<number | null>(null);
   const [flyToStop, setFlyToStop] = useState<{ lat: number; lng: number } | null>(null);
-  const [hoverPct, setHoverPct] = useState<number | null>(null);
-  const [hoverCity, setHoverCity] = useState<string | null>(null);
-  const [stopPinHovered, setStopPinHovered] = useState(false);
   const [hasInteracted, setHasInteracted] = useState(false);
-  const [stopPinPulsing, setStopPinPulsing] = useState(false);
+  const [searchOpen, setSearchOpen] = useState(false); // téléphone : barre de recherche dépliée
+  const [mapLarge, setMapLarge] = useState(false);     // téléphone : carte agrandie
   const [tutorialReady, setTutorialReady] = useState(false);
-  const isDraggingStop = useRef(false);
   const hotelRequest = useRef(0);
-  const timelineRef = useRef<HTMLDivElement>(null);
-  const reverseDebounceRef = useRef<ReturnType<typeof setTimeout> | null>(null);
-  const cityCache = useRef<Map<string, string>>(new Map());
+  const routeRequest = useRef(0);
 
   function getTimeAtPct(pct: number): string {
     return addMinutes(departureTime, Math.round((pct / 100) * routeDurationMin));
   }
 
+  /** Heure d'arrivée à l'hôtel : l'étape, plus l'aller du détour */
   function getArrival(hotel: Hotel): string | null {
-    if (!departureTime || !routeDurationSec) return null;
-    return addMinutes(departureTime, Math.round(routeDurationSec / 60) + (hotel.detourMinutes ?? 0));
+    if (stopPct === null) return null;
+    return addMinutes(getTimeAtPct(stopPct), Math.round((hotel.detourMinutes ?? 0) / 2));
   }
 
   useEffect(() => {
@@ -306,12 +271,25 @@ export default function SearchPageClient() {
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [hotels, filters]);
 
-  function toggleHotel(id: string) {
-    setSelectedHotel((prev) => (prev === id ? null : id));
+  function openHotel(id: string) {
+    setSelectedHotel(id);
+    setExpandedHotelId(id);
   }
 
-  function markInteracted() {
-    if (!hasInteracted) { setHasInteracted(true); setStopPinPulsing(false); }
+  function moveStop(pct: number) {
+    setStopPct(pct);
+    setHasInteracted(true);
+    fetchHotelsAt(pct, waypoints);
+  }
+
+  /** Les prix dépendent de la nuit : on relance la recherche */
+  function changeDate(date: string) {
+    if (!date || date < todayISO() || date === departureDate) return;
+    setDepartureDate(date);
+    const params = new URLSearchParams(searchParams.toString());
+    params.set("date", date);
+    router.replace(`/search?${params.toString()}`, { scroll: false });
+    if (stopPct !== null) fetchHotelsAt(stopPct, waypoints, route?.coordinates, false, date);
   }
 
   /** Fetch hôtels autour d'un point précis de la route */
@@ -320,6 +298,7 @@ export default function SearchPageClient() {
     wpts: Array<{ lat: number; lng: number }>,
     line = route?.coordinates ?? [],
     zoomToStop = true,
+    date = departureDate,
   ) {
     if (!wpts.length) return;
     // Étape déplacée ou trajet changé entre-temps : la réponse en retard est ignorée
@@ -336,7 +315,7 @@ export default function SearchPageClient() {
       const res = await fetch("/api/hotels", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ stopPoint, stopPct: pct, departureDate, sources: filters.sources }),
+        body: JSON.stringify({ stopPoint, stopPct: pct, departureDate: date }),
       });
       if (res.ok) {
         const found: Hotel[] = await res.json();
@@ -360,7 +339,8 @@ export default function SearchPageClient() {
     }
   }
 
-  async function runSearch(org: Place, dest: Place) {
+  async function runSearch(org: Place, dest: Place, date = departureDate) {
+    const request = ++routeRequest.current;
     hotelRequest.current++;
     setHotelLoading(false);
     setLoading(true);
@@ -378,8 +358,16 @@ export default function SearchPageClient() {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ origin: org, destination: dest }),
       });
-      if (!dirRes.ok) { setLoading(false); return; }
+      if (request !== routeRequest.current) return;
+      if (!dirRes.ok) {
+        setHotelMessage(dirRes.status === 404
+          ? "Aucune route trouvée entre ces deux lieux. Essayez un autre départ ou une autre arrivée."
+          : "L'itinéraire n'a pas pu être calculé. Réessayez dans un instant.");
+        setLoading(false);
+        return;
+      }
       const dirData = await dirRes.json();
+      if (request !== routeRequest.current) return;
       setRoute(dirData.geometry);
       setRouteDurationSec(dirData.duration ?? 0);
       const wpts: Array<{ lat: number; lng: number }> = dirData.waypoints ?? [];
@@ -389,10 +377,12 @@ export default function SearchPageClient() {
       // Première étape proposée à mi-parcours, la carte garde la vue du trajet entier
       if (wpts.length) {
         setStopPct(50);
-        fetchHotelsAt(50, wpts, dirData.geometry.coordinates, false);
+        fetchHotelsAt(50, wpts, dirData.geometry.coordinates, false, date);
       }
     } catch (err) {
       console.error(err);
+      if (request !== routeRequest.current) return;
+      setHotelMessage("L'itinéraire n'a pas pu être calculé. Vérifiez votre connexion et réessayez.");
       setLoading(false);
     }
   }
@@ -402,13 +392,14 @@ export default function SearchPageClient() {
     setDestination(dest);
     if (date) setDepartureDate(date);
     setTutorialReady(false);
+    setSearchOpen(false);
     const params = new URLSearchParams({
       fromName: org.name, fromLat: String(org.lat), fromLng: String(org.lng),
       toName: dest.name, toLat: String(dest.lat), toLng: String(dest.lng),
       date: date ?? departureDate,
     });
     router.replace(`/search?${params.toString()}`);
-    runSearch(org, dest);
+    runSearch(org, dest, date);
   }
 
   const routeDurationMin = Math.round(routeDurationSec / 60);
@@ -416,22 +407,8 @@ export default function SearchPageClient() {
 
   return (
     <>
-    <style>{`
-      @keyframes kw-hint-fade {
-        from { opacity: 0; transform: translateX(6px); }
-        to   { opacity: 1; transform: translateX(0); }
-      }
-      @keyframes kw-pulse {
-        0%   { transform: scale(1); opacity: 0.7; }
-        100% { transform: scale(2.8); opacity: 0; }
-      }
-      @keyframes kw-pin-pulse {
-        0%, 100% { box-shadow: 0 0 0 3px rgba(46,196,165,0.25); }
-        50%       { box-shadow: 0 0 0 8px rgba(46,196,165,0.0); }
-      }
-    `}</style>
-    <div ref={containerRef} className="kw-split" style={{
-      display: "flex", height: "100vh", width: "100%", overflow: "hidden",
+    <div ref={containerRef} className="kw-split" data-map={mapLarge ? "large" : undefined} style={{
+      display: "flex", height: "100dvh", width: "100%", overflow: "hidden",
       background: "#F8F7F4",
       position: "relative",
     }}>
@@ -462,12 +439,23 @@ export default function SearchPageClient() {
           <div style={{ position: "absolute", top: 0, left: 0, right: 0, height: "3px", background: "linear-gradient(90deg, #2EC4A5, #72D6BE, #2D4A70)" }} />
 
 
-          <Link href="/" style={{ textDecoration: "none", flexShrink: 0, position: "relative", zIndex: 3 }}>
+          <Link href="/" className="kw-panel-logo" aria-label="Kipway, retour à l'accueil" style={{ textDecoration: "none", flexShrink: 0, position: "relative", zIndex: 3 }}>
             <Logo size={48} />
           </Link>
 
+          {/* Téléphone : trajet résumé, la barre s'ouvre au toucher */}
+          {origin && destination && (
+            <button type="button" className="kw-trip" aria-expanded={searchOpen} onClick={() => setSearchOpen((o) => !o)}>
+              <span>
+                <strong>{origin.name.split(",")[0]} → {destination.name.split(",")[0]}</strong>
+                <small>Nuit du {new Date(departureDate + "T00:00:00").toLocaleDateString("fr-FR", { weekday: "short", day: "numeric", month: "long" })}</small>
+              </span>
+              <em>{searchOpen ? "Fermer" : "Modifier"}</em>
+            </button>
+          )}
+
           {/* z-index: 2 → l'input est AU-DESSUS du ruban mais le ruban passe derrière */}
-          <div className="kw-search-box" style={{ flex: "1 1 300px", minWidth: 0, position: "relative", zIndex: 2 }}>
+          <div className="kw-search-box" data-collapsed={origin && destination && !searchOpen ? "" : undefined} style={{ flex: "1 1 300px", minWidth: 0, position: "relative", zIndex: 2 }}>
             <SearchBar onSearch={handleSearch} loading={loading} compact trip={{ origin, destination, date: departureDate }} />
           </div>
 
@@ -475,7 +463,7 @@ export default function SearchPageClient() {
 
         {/* ── BANDE ROUTE + FILTRES RAPIDES ── */}
         {routeDurationMin > 0 && (
-          <div style={{
+          <div className="kw-band" style={{
             padding: "14px 20px 14px",
             background: "rgba(255,255,255,0.82)",
             backdropFilter: "blur(24px)",
@@ -492,27 +480,12 @@ export default function SearchPageClient() {
                 <span style={{ fontSize: "13px", fontWeight: 800, color: "#1B2D4B", letterSpacing: "0.01em", fontFamily: "var(--font-nunito), sans-serif" }}>
                   Votre étape
                 </span>
-                {stopPct !== null && !hotelLoading && (
-                  <span style={{ fontSize: "12px", fontWeight: 600, color: "#2EC4A5" }}>
-                    — {getTimeAtPct(stopPct)}
-                  </span>
-                )}
               </div>
 
-              {/* Hint — toujours visible, guide l'utilisateur */}
+              {/* Hint — jusqu'au premier déplacement */}
               {!hasInteracted && (
-                <span style={{
-                  display: "inline-flex", alignItems: "center", gap: "6px",
-                  fontSize: "13px", fontWeight: 700,
-                  color: "#2EC4A5",
-                  background: "rgba(46,196,165,0.08)",
-                  border: "1px solid rgba(46,196,165,0.20)",
-                  borderRadius: "20px",
-                  padding: "5px 12px",
-                  flexShrink: 1, lineHeight: 1.3,
-                  animation: "pulse-hint 2s ease-in-out infinite",
-                }}>
-                  ↔ Déplacez le point sur la route pour choisir votre étape
+                <span style={{ fontSize: "12px", fontWeight: 600, color: "#187A66", lineHeight: 1.3, textAlign: "right" }}>
+                  ↔ Glissez le point pour la déplacer
                 </span>
               )}
 
@@ -529,19 +502,20 @@ export default function SearchPageClient() {
               border: "1px solid rgba(46,196,165,0.12)",
               boxShadow: "0 6px 24px rgba(0,0,0,0.05), inset 0 1px 0 rgba(255,255,255,0.8)",
             }}>
-              <div style={{ display: "flex", alignItems: "center", gap: "0" }}>
+              <div className="kw-times" style={{ display: "flex", alignItems: "center", gap: "0" }}>
 
                 {/* Départ */}
                 <div style={{ display: "flex", flexDirection: "column", minWidth: "90px" }}>
                   {origin && (
-                    <span style={{ fontSize: "11px", fontWeight: 600, color: "#9ca3af", whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis", maxWidth: "130px", marginBottom: "1px" }}>
+                    <span style={{ fontSize: "11px", fontWeight: 600, color: "#6B7280", whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis", maxWidth: "130px", marginBottom: "1px" }}>
                       {origin.name.split(",")[0]}
                     </span>
                   )}
                   <input
                     type="time"
                     value={departureTime}
-                    onChange={(e) => setDepartureTime(e.target.value)}
+                    aria-label="Heure de départ"
+                    onChange={(e) => { if (e.target.value) setDepartureTime(e.target.value); }}
                     style={{
                       border: "none", background: "transparent", padding: 0,
                       fontSize: "24px", fontWeight: 800, color: "#1B2D4B",
@@ -553,179 +527,56 @@ export default function SearchPageClient() {
                   {/* Date — badge visible cliquable */}
                   <div style={{ display: "flex", alignItems: "center", gap: "4px", position: "relative" }}>
                     <span style={{
-                      fontSize: "11px", fontWeight: 700, color: "#2EC4A5",
+                      fontSize: "12px", fontWeight: 700, color: "#187A66",
                       background: "rgba(46,196,165,0.10)",
                       border: "1px solid rgba(46,196,165,0.25)",
                       borderRadius: "6px", padding: "2px 7px",
-                      cursor: "pointer", whiteSpace: "nowrap",
-                    }}
-                      onClick={() => (document.getElementById("kw-date-input") as HTMLInputElement)?.showPicker?.()}
-                    >
+                      whiteSpace: "nowrap",
+                    }}>
                       {new Date(departureDate + "T00:00:00").toLocaleDateString("fr-FR", { weekday: "short", day: "numeric", month: "short" })}
                     </span>
                     <input
-                      id="kw-date-input"
                       type="date"
+                      className="kw-date-cover"
+                      aria-label="Date de la nuit"
                       value={departureDate}
-                      min={new Date().toISOString().split("T")[0]}
-                      onChange={(e) => setDepartureDate(e.target.value)}
-                      style={{ position: "absolute", opacity: 0, width: 0, height: 0, pointerEvents: "none" }}
-                      tabIndex={-1}
+                      min={todayISO()}
+                      onClick={(e) => e.currentTarget.showPicker?.()}
+                      onChange={(e) => changeDate(e.target.value)}
                     />
                   </div>
                 </div>
 
                 {/* Ligne interactive */}
-                <div style={{ flex: 1, margin: "0 14px" }}>
+                <div className="kw-line" style={{ flex: 1, margin: "0 18px" }}>
                   {/* Durée centrée */}
-                  <div style={{ textAlign: "center", fontSize: "10px", color: "#9ca3af", fontWeight: 600, letterSpacing: "0.3px", marginBottom: "5px" }}>
+                  <div className="kw-duration" style={{ textAlign: "center", fontSize: "11px", color: "#6B7280", fontWeight: 600, marginBottom: "10px" }}>
                     {routeDurationMin >= 60
                       ? `${Math.floor(routeDurationMin / 60)}h${String(routeDurationMin % 60).padStart(2, "0")}`
                       : `${routeDurationMin} min`}
                   </div>
 
-                  {/* Track — clic ou drag pour déplacer le point d'étape */}
-                  <div
-                    ref={timelineRef}
-                    data-tutorial="timeline"
-                    style={{ position: "relative", height: "36px", cursor: stopPct !== null ? "pointer" : "default", display: "flex", alignItems: "center" }}
-                    onMouseMove={(e) => {
-                      if (isDraggingStop.current) {
-                        const rect = timelineRef.current!.getBoundingClientRect();
-                        const pct = Math.max(2, Math.min(98, Math.round(((e.clientX - rect.left) / rect.width) * 100)));
-                        setStopPct(pct);
-                        return;
-                      }
-                      if (!stopPct) return;
-                      const rect = timelineRef.current!.getBoundingClientRect();
-                      const pct = Math.max(2, Math.min(98, Math.round(((e.clientX - rect.left) / rect.width) * 100)));
-                      setHoverPct(pct);
-                      if (reverseDebounceRef.current) clearTimeout(reverseDebounceRef.current);
-                      if (!route?.coordinates?.length) return;
-                      reverseDebounceRef.current = setTimeout(() => {
-                        const coords = route.coordinates;
-                        const idx = Math.min(coords.length - 1, Math.floor((pct / 100) * coords.length));
-                        const [lng, lat] = coords[idx];
-                        const cacheKey = `${lat.toFixed(2)},${lng.toFixed(2)}`;
-                        if (cityCache.current.has(cacheKey)) { setHoverCity(cityCache.current.get(cacheKey)!); return; }
-                        fetch(`/api/reverse-geocode?lat=${lat}&lng=${lng}`)
-                          .then((r) => r.json())
-                          .then(({ city }) => { if (city) { cityCache.current.set(cacheKey, city); setHoverCity(city); } })
-                          .catch(() => {});
-                      }, 300);
-                    }}
-                    onMouseUp={(e) => {
-                      if (!isDraggingStop.current) return;
-                      isDraggingStop.current = false;
-                      const rect = timelineRef.current!.getBoundingClientRect();
-                      const pct = Math.max(2, Math.min(98, Math.round(((e.clientX - rect.left) / rect.width) * 100)));
-                      setStopPct(pct);
-                      markInteracted();
-                      fetchHotelsAt(pct, waypoints);
-                    }}
-                    onMouseLeave={() => {
-                      setHoverPct(null); setHoverCity(null);
-                      if (reverseDebounceRef.current) clearTimeout(reverseDebounceRef.current);
-                      if (isDraggingStop.current) {
-                        isDraggingStop.current = false;
-                        if (stopPct !== null) fetchHotelsAt(stopPct, waypoints);
-                      }
-                    }}
-                    onClick={(e) => {
-                      if (!waypoints.length || isDraggingStop.current) return;
-                      const rect = timelineRef.current!.getBoundingClientRect();
-                      const pct = Math.max(2, Math.min(98, Math.round(((e.clientX - rect.left) / rect.width) * 100)));
-                      setStopPct(pct);
-                      markInteracted();
-                      fetchHotelsAt(pct, waypoints);
-                    }}
-                  >
-                    {/* Rail */}
-                    <div style={{ position: "absolute", left: 0, right: 0, height: "2px", background: "#E2E8F0", borderRadius: "2px", top: "50%", transform: "translateY(-50%)" }}>
-                      {stopPct !== null && (
-                        <div style={{ position: "absolute", left: 0, width: `${stopPct}%`, height: "100%", background: "linear-gradient(to right, #2EC4A5, #72D6BE)", borderRadius: "2px" }} />
-                      )}
-                    </div>
-                    {/* Point départ */}
-                    <div style={{ position: "absolute", left: 0, width: "7px", height: "7px", borderRadius: "50%", background: "#CBD5E1", top: "50%", transform: "translateY(-50%)" }} />
-                    {/* Flèche arrivée */}
-                    <svg style={{ position: "absolute", right: 0, top: "50%", transform: "translateY(-50%)" }} width="10" height="10" viewBox="0 0 10 10" fill="none">
-                      <path d="M1 5H9M9 5L5.5 1.5M9 5L5.5 8.5" stroke="#94A3B8" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"/>
-                    </svg>
-
-                    {/* Hover tooltip — masqué pendant le drag et sur le pin */}
-                    {hoverPct !== null && !stopPinHovered && !isDraggingStop.current && (
-                      <div style={{ position: "absolute", left: `${hoverPct}%`, transform: "translateX(-50%)", pointerEvents: "none", display: "flex", flexDirection: "column", alignItems: "center", transition: "left 0.04s linear" }}>
-                        {hoverCity && (
-                          <div style={{ background: "rgba(27,45,75,0.75)", color: "#fff", fontSize: "10px", fontWeight: 600, padding: "2px 8px", borderRadius: "8px", whiteSpace: "nowrap", backdropFilter: "blur(4px)", WebkitBackdropFilter: "blur(4px)", marginBottom: "2px" }}>
-                            {hoverCity}
-                          </div>
-                        )}
-                        <div style={{ background: "#1B2D4B", color: "#fff", fontSize: "11px", fontWeight: 800, padding: "3px 9px", borderRadius: "10px", whiteSpace: "nowrap", boxShadow: "0 3px 10px rgba(0,0,0,0.2)", marginBottom: "3px", fontFamily: "var(--font-nunito), sans-serif" }}>
-                          {getTimeAtPct(hoverPct)}
-                        </div>
-                        <div style={{ width: "1.5px", height: "5px", background: "#94A3B8" }} />
-                        <div style={{ fontSize: "15px", lineHeight: 1, filter: "drop-shadow(0 2px 4px rgba(0,0,0,0.3))" }}>🚗</div>
-                      </div>
-                    )}
-
-                    {/* Pin d'étape — draggable, affiche ✕ au hover */}
-                    {stopPct !== null && (
-                      <div
-                        style={{ position: "absolute", left: `${stopPct}%`, transform: "translateX(-50%)", display: "flex", flexDirection: "column", alignItems: "center", cursor: "grab", zIndex: 10, userSelect: "none" }}
-                        onMouseEnter={() => setStopPinHovered(true)}
-                        onMouseLeave={() => setStopPinHovered(false)}
-                        onMouseDown={(e) => {
-                          e.stopPropagation();
-                          isDraggingStop.current = true;
-                          (e.currentTarget as HTMLElement).style.cursor = "grabbing";
-                        }}
-                        onMouseUp={(e) => {
-                          e.stopPropagation();
-                          if (!isDraggingStop.current) return;
-                          isDraggingStop.current = false;
-                          (e.currentTarget as HTMLElement).style.cursor = "grab";
-                          fetchHotelsAt(stopPct, waypoints);
-                        }}
-                      >
-                        <div
-                          onClick={(e) => {
-                            if (stopPinHovered && !isDraggingStop.current) {
-                              e.stopPropagation();
-                              hotelRequest.current++; setHotelLoading(false);
-                              setStopPct(null); setHotels([]); setHasInteracted(false); setFlyToStop(null);
-                            }
-                          }}
-                          style={{
-                            background: stopPinHovered && !hotelLoading ? "#EF4444" : hotelLoading ? "#9CA3AF" : "#2EC4A5",
-                            color: "#fff", fontSize: "11px", fontWeight: 800,
-                            padding: "4px 10px", borderRadius: "10px", whiteSpace: "nowrap",
-                            boxShadow: stopPinHovered && !hotelLoading ? "0 3px 12px rgba(239,68,68,0.45)" : hotelLoading ? "0 3px 8px rgba(0,0,0,0.15)" : "0 3px 12px rgba(46,196,165,0.45)",
-                            fontFamily: "var(--font-nunito), sans-serif", marginBottom: "2px",
-                            transition: "background 0.15s, box-shadow 0.15s",
-                            cursor: stopPinHovered ? "pointer" : "grab",
-                          }}
-                        >
-                          {stopPinHovered && !hotelLoading ? "✕ Retirer" : getTimeAtPct(stopPct)}
-                        </div>
-                        <div style={{ width: 0, height: 0, borderLeft: "5px solid transparent", borderRight: "5px solid transparent", borderTop: `6px solid ${stopPinHovered && !hotelLoading ? "#EF4444" : hotelLoading ? "#9CA3AF" : "#2EC4A5"}`, marginBottom: "1px", transition: "border-top-color 0.15s" }} />
-                        <div style={{ width: "10px", height: "10px", borderRadius: "50%", background: hotelLoading ? "#9CA3AF" : "#2EC4A5", border: "2px solid #fff", boxShadow: "0 0 0 3px rgba(46,196,165,0.25)", transition: "background 0.2s", animation: stopPinPulsing && !hotelLoading ? "kw-pin-pulse 1.4s ease-in-out infinite" : undefined }} />
-                      </div>
-                    )}
-                  </div>
+                  <StopTimeline
+                    pct={stopPct}
+                    loading={hotelLoading}
+                    coordinates={route?.coordinates ?? []}
+                    timeAt={getTimeAtPct}
+                    onMove={setStopPct}
+                    onCommit={moveStop}
+                  />
                 </div>
 
                 {/* Arrivée */}
                 <div style={{ display: "flex", flexDirection: "column", alignItems: "flex-end" }}>
                   {destination && (
-                    <span style={{ fontSize: "11px", fontWeight: 600, color: "#9ca3af", whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis", maxWidth: "130px", textAlign: "right", marginBottom: "1px" }}>
+                    <span style={{ fontSize: "11px", fontWeight: 600, color: "#6B7280", whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis", maxWidth: "130px", textAlign: "right", marginBottom: "1px" }}>
                       {destination.name.split(",")[0]}
                     </span>
                   )}
                   <span style={{ fontSize: "24px", fontWeight: 800, color: "#2EC4A5", lineHeight: 1, fontFamily: "var(--font-nunito), sans-serif", marginBottom: "2px" }}>
                     {addMinutes(departureTime, routeDurationMin)}
                   </span>
-                  <span style={{ fontSize: "10px", fontWeight: 600, color: "#9ca3af", letterSpacing: "0.5px" }}>arrivée estimée</span>
+                  <span style={{ fontSize: "10px", fontWeight: 600, color: "#6B7280", letterSpacing: "0.5px" }}>arrivée estimée</span>
                 </div>
               </div>
 
@@ -738,7 +589,7 @@ export default function SearchPageClient() {
                   key: "nodetour",
                   emoji: "🛣",
                   label: "Sur la route",
-                  sublabel: "Aucun détour",
+                  sublabel: "5 min de détour max",
                   active: filters.maxDetourMin === 5,
                   toggle: () => setFilters((f) => ({ ...f, maxDetourMin: f.maxDetourMin === 5 ? null : 5 })),
                 },
@@ -746,6 +597,7 @@ export default function SearchPageClient() {
                 <button
                   key={item.key}
                   onClick={item.toggle}
+                  aria-pressed={item.active}
                   style={{
                     display: "inline-flex", flexDirection: "column", alignItems: "flex-start",
                     gap: "2px",
@@ -772,7 +624,7 @@ export default function SearchPageClient() {
                   </span>
                   <span style={{
                     fontSize: "10px", fontWeight: 500,
-                    color: item.active ? "rgba(255,255,255,0.80)" : "#9ca3af",
+                    color: item.active ? "rgba(255,255,255,0.80)" : "#6B7280",
                     lineHeight: 1,
                   }}>
                     {item.sublabel}
@@ -825,16 +677,6 @@ export default function SearchPageClient() {
           </div>
         )}
 
-        {/* Focus Point — désactivé temporairement
-        {!loading && hotels.length > 0 && (
-          <FocusPointBand
-            hotels={hotels}
-            selectedHotelId={selectedHotel}
-            onSelectHotel={toggleHotel}
-          />
-        )}
-        */}
-
         {/* En-tête résultats + tag filtres actifs */}
         <div style={{
           padding: "14px 16px 8px", flexShrink: 0,
@@ -850,6 +692,9 @@ export default function SearchPageClient() {
                   {" "}(sur {hotels.length})
                 </span>
               )}
+              <span style={{ display: "block", fontSize: "12px", color: "#6B7280", fontWeight: 500, fontFamily: "var(--font-inter)" }}>
+                Prix pour 1 adulte, 1 nuit
+              </span>
             </p>
             </div>
           ) : null}
@@ -861,18 +706,18 @@ export default function SearchPageClient() {
             <CarLoader label="Recherche des hôtels" />
           ) : loading ? (
             <CarLoader label="Calcul de l'itinéraire" />
-          ) : hotelMessage && stopPct !== null ? (
+          ) : hotelMessage || !origin ? (
             <p role="status" style={{ padding: "64px 16px", textAlign: "center", fontSize: "14px", fontWeight: 600, color: "#1B2D4B" }}>
-              {hotelMessage}
+              {hotelMessage ?? "Entrez un départ et une arrivée pour voir les hôtels sur votre route."}
             </p>
           ) : filteredHotels.length === 0 && hotels.length > 0 ? (
             <div style={{ display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", height: "200px", color: "#6B7280", textAlign: "center" }}>
               <div style={{ fontSize: "36px", marginBottom: "12px" }}>🔍</div>
               <p style={{ fontSize: "14px", fontWeight: 600, color: "#1B2D4B", marginBottom: "6px" }}>Aucun résultat</p>
-              <p style={{ fontSize: "13px" }}>Essayez d&apos;élargir vos filtres</p>
+              <button type="button" className="kw-link" onClick={() => setFilters(DEFAULT_FILTERS)}>Effacer les filtres</button>
             </div>
           ) : (
-            <div data-tutorial="hotels" style={{ display: "grid", gridTemplateColumns: getGridCols(splitPct), gap: "12px" }}>
+            <div data-tutorial="hotels" style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(min(100%, 160px), 1fr))", gap: "12px" }}>
               {filteredHotels.map((hotel) => {
                 return (
                   <div key={hotel.id}>
@@ -883,7 +728,7 @@ export default function SearchPageClient() {
                       <HotelCard
                         hotel={hotel}
                         selected={selectedHotel === hotel.id}
-                        onSelect={(id) => { toggleHotel(id); setExpandedHotelId(id); }}
+                        onSelect={openHotel}
                       />
                     </div>
                   </div>
@@ -930,19 +775,17 @@ export default function SearchPageClient() {
           destination={destination}
           selectedHotelId={selectedHotel}
           hoveredHotelId={hoveredHotel}
-          onSelectHotel={toggleHotel}
-          onExpandHotel={(id) => { toggleHotel(id); setExpandedHotelId(id); }}
+          onSelectHotel={setSelectedHotel}
+          onExpandHotel={openHotel}
           stopPct={stopPct}
           waypoints={waypoints}
-          onRouteClick={(pct) => {
-            setStopPct(pct);
-            markInteracted();
-            fetchHotelsAt(pct, waypoints);
-          }}
+          onRouteClick={moveStop}
           getTimeAtPct={getTimeAtPct}
-          stopPinPulsing={stopPinPulsing}
           flyToStop={flyToStop}
         />
+        <button type="button" className="kw-map-toggle" aria-pressed={mapLarge} onClick={() => setMapLarge((l) => !l)}>
+          {mapLarge ? "Réduire la carte" : "Agrandir la carte"}
+        </button>
       </div>
 
       {/* ── MODALE FILTRES ── */}

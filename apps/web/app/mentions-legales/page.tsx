@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import LegalPage from "@/components/LegalPage";
 
-export const metadata: Metadata = { title: "Mentions légales · Kipway" };
+export const metadata: Metadata = { title: "Mentions légales · Kipway", alternates: { canonical: "/mentions-legales" } };
 
 export default function MentionsLegales() {
   return (

@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, useEffect, useRef, useCallback } from "react";
+import { todayISO } from "@/lib/dates";
 
 export interface Place {
   name: string;
@@ -116,7 +117,7 @@ function PillDropdown({ dropdown, compact }: { dropdown: DropdownState; compact:
                 </div>
                 {s.subtitle && (
                   <div style={{
-                    fontSize: "12px", color: "#9CA3AF", marginTop: "1px",
+                    fontSize: "12px", color: "#6B7280", marginTop: "1px",
                     whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis",
                   }}>
                     {s.subtitle}
@@ -125,7 +126,7 @@ function PillDropdown({ dropdown, compact }: { dropdown: DropdownState; compact:
               </div>
               {s.type && (
                 <span style={{
-                  fontSize: "10px", fontWeight: 600, color: "#9CA3AF",
+                  fontSize: "10px", fontWeight: 600, color: "#6B7280",
                   background: "#F3F4F6", borderRadius: "6px",
                   padding: "2px 7px", marginLeft: "10px", flexShrink: 0,
                   letterSpacing: "0.3px", textTransform: "uppercase",
@@ -141,7 +142,7 @@ function PillDropdown({ dropdown, compact }: { dropdown: DropdownState; compact:
           padding: "6px 18px", display: "flex", alignItems: "center", justifyContent: "flex-end",
           borderTop: "1px solid rgba(0,0,0,0.04)",
         }}>
-          <span style={{ fontSize: "10px", color: "#D1D5DB", letterSpacing: "0.2px" }}>© IGN · MapTiler · OpenStreetMap</span>
+          <span style={{ fontSize: "10px", color: "#6B7280", letterSpacing: "0.2px" }}>© IGN · MapTiler · OpenStreetMap</span>
         </div>
       </div>
     </div>
@@ -155,10 +156,12 @@ function Divider() {
 
 // ── AddressInput ───────────────────────────────────────────────────────────────
 function AddressInput({
-  label, placeholder, icon, value, onSelect, compact, onDropdownChange,
+  label, placeholder, icon, value, onSelect, onClear, onSubmit, compact, onDropdownChange,
 }: {
   label: string; placeholder: string; icon: React.ReactNode;
   value: Place | null; onSelect: (place: Place) => void;
+  /** Texte modifié : le lieu choisi avant ne vaut plus */
+  onClear: () => void; onSubmit: () => void;
   compact?: boolean; onDropdownChange?: (state: DropdownState | null) => void;
 }) {
   const [query, setQuery]           = useState("");
@@ -195,6 +198,7 @@ function AddressInput({
   function handleChange(e: React.ChangeEvent<HTMLInputElement>) {
     const q = e.target.value;
     setQuery(q);
+    onClear();
     setActiveIdx(0); // reset to first on each keystroke
     if (debounceRef.current) clearTimeout(debounceRef.current);
 
@@ -214,10 +218,13 @@ function AddressInput({
     debounceRef.current = setTimeout(async () => {
       try {
         const res = await fetch(`/api/geocode?q=${encodeURIComponent(q)}`);
+        if (!res.ok) return;
         const data: Place[] = await res.json();
         geocodeCache.set(q, data);
         // Réponse arrivée après une nouvelle frappe : on l'ignore
         if (inputRef.current?.value !== q) return;
+        // Champ déjà quitté : on garde la meilleure proposition
+        if (document.activeElement !== inputRef.current) { if (data[0]) handleSelect(data[0]); return; }
         setSuggestions(data);
         setOpen(data.length > 0);
       } catch { /* ignore */ }
@@ -236,6 +243,8 @@ function AddressInput({
     } else if ((e.key === "Enter" || e.key === "Tab") && open && suggestions.length > 0) {
       e.preventDefault();
       handleSelect(suggestions[activeIdx]);
+    } else if (e.key === "Enter") {
+      onSubmit();
     } else if (e.key === "Escape") {
       setOpen(false); setActiveIdx(0);
     }
@@ -258,7 +267,7 @@ function AddressInput({
       }}
     >
       <div style={{
-        fontSize: "10px", fontWeight: 700, color: "#9CA3AF",
+        fontSize: "10px", fontWeight: 700, color: "#6B7280",
         marginBottom: "3px", letterSpacing: "0.6px", textTransform: "uppercase",
         display: "flex", alignItems: "center", gap: "5px",
       }}>
@@ -268,7 +277,7 @@ function AddressInput({
         {loading && (
           <svg width="10" height="10" viewBox="0 0 24 24" style={{ animation: "spin 0.8s linear infinite", marginLeft: "2px", opacity: 0.4 }}>
             <style>{`@keyframes spin { to { transform: rotate(360deg); } }`}</style>
-            <circle cx="12" cy="12" r="9" stroke="#9CA3AF" strokeWidth="3" fill="none" strokeDasharray="28" strokeDashoffset="10"/>
+            <circle cx="12" cy="12" r="9" stroke="#6B7280" strokeWidth="3" fill="none" strokeDasharray="28" strokeDashoffset="10"/>
           </svg>
         )}
       </div>
@@ -286,8 +295,14 @@ function AddressInput({
           setFocused(false);
           // Petit délai pour laisser onMouseDown du dropdown se déclencher avant fermeture
           setTimeout(() => setOpen(false), 150);
+          if (!value && open && suggestions[activeIdx]) handleSelect(suggestions[activeIdx]);
         }}
         placeholder={placeholder}
+        aria-label={label}
+        role="combobox"
+        aria-expanded={open}
+        aria-autocomplete="list"
+        enterKeyHint="next"
         autoComplete="off"
         spellCheck={false}
         style={{
@@ -296,7 +311,7 @@ function AddressInput({
           textOverflow: "ellipsis",
           fontSize: compact ? "14px" : "18px",
           fontWeight: 500,
-          color: query ? "#1B2D4B" : "#9CA3AF",
+          color: query ? "#1B2D4B" : "#6B7280",
           background: "transparent",
           fontFamily: "var(--font-inter,'Inter'),sans-serif",
           lineHeight: 1.3,
@@ -305,16 +320,17 @@ function AddressInput({
       {/* Bouton clear */}
       {focused && query && (
         <button
+          aria-label={`Effacer ${label.toLowerCase()}`}
           onMouseDown={(e) => {
             e.preventDefault();
-            setQuery(""); setSuggestions([]); setOpen(false);
+            onClear(); setQuery(""); setSuggestions([]); setOpen(false);
             onDropdownChange?.(null);
             inputRef.current?.focus();
           }}
           style={{
             position: "absolute", top: "50%", right: compact ? "10px" : "14px",
             transform: "translateY(-50%)",
-            width: "20px", height: "20px", borderRadius: "50%",
+            width: "24px", height: "24px", borderRadius: "50%",
             background: "#E5E7EB", border: "none", cursor: "pointer",
             display: "flex", alignItems: "center", justifyContent: "center",
             fontSize: "13px", color: "#6B7280", lineHeight: 1,
@@ -326,10 +342,6 @@ function AddressInput({
 }
 
 // ── SearchBar ─────────────────────────────────────────────────────────────────
-function getTodayISO(): string {
-  return new Date().toISOString().split("T")[0];
-}
-
 function formatDateShort(iso: string): string {
   if (!iso) return "";
   const d = new Date(iso + "T00:00:00");
@@ -340,11 +352,13 @@ export default function SearchBar({ onSearch, loading, compact = false, trip }: 
   const [origin,        setOrigin]        = useState<Place | null>(null);
   const [destination,   setDestination]   = useState<Place | null>(null);
   const [dropdown,      setDropdown]      = useState<DropdownState | null>(null);
-  const [departureDate, setDepartureDate] = useState<string>(getTodayISO());
-  const [dateOpen,      setDateOpen]      = useState(false);
+  const [departureDate, setDepartureDate] = useState<string>(trip?.date ?? "");
   const pillRef = useRef<HTMLDivElement>(null);
-  const dateRef = useRef<HTMLInputElement>(null);
   const canSearch = !!origin && !!destination && !loading;
+  const submit = () => { if (canSearch) onSearch(origin!, destination!, departureDate || todayISO()); };
+
+  // Posée après l'affichage : l'accueil est généré à l'avance, sa date serait périmée
+  useEffect(() => { setDepartureDate((d) => d || todayISO()); }, []);
 
   useEffect(() => { if (trip?.origin) setOrigin(trip.origin); }, [trip?.origin]);
   useEffect(() => { if (trip?.destination) setDestination(trip.destination); }, [trip?.destination]);
@@ -380,7 +394,7 @@ export default function SearchBar({ onSearch, loading, compact = false, trip }: 
     borderRadius: "50px",
     border: "none",
     background: canSearch ? "#2EC4A5" : "#F3F4F6",
-    color: canSearch ? "#FFFFFF" : "#9CA3AF",
+    color: canSearch ? "#FFFFFF" : "#6B7280",
     fontSize: compact ? "13px" : "15px",
     fontWeight: 700,
     cursor: canSearch ? "pointer" : "not-allowed",
@@ -408,23 +422,23 @@ export default function SearchBar({ onSearch, loading, compact = false, trip }: 
   // Champ date inline dans la pill
   const dateField = (
     <div
-      style={{ display: "flex", flexDirection: "column", justifyContent: "center", padding: compact ? "0 12px" : "0 18px", cursor: "pointer", flexShrink: 0 }}
-      onClick={() => dateRef.current?.showPicker?.()}
+      style={{ display: "flex", flexDirection: "column", justifyContent: "center", padding: compact ? "0 12px" : "0 18px", cursor: "pointer", flexShrink: 0, position: "relative", minWidth: compact ? "84px" : "108px", alignSelf: "stretch" }}
+      className="kw-date"
     >
-      <span style={{ fontSize: "10px", fontWeight: 700, color: "#9CA3AF", letterSpacing: "0.6px", textTransform: "uppercase", marginBottom: "3px", userSelect: "none" }}>
+      <span style={{ fontSize: "10px", fontWeight: 700, color: "#6B7280", letterSpacing: "0.6px", textTransform: "uppercase", marginBottom: "3px", userSelect: "none" }}>
         📅 Date
       </span>
       <span style={{ fontSize: compact ? "12px" : "14px", fontWeight: 700, color: "#1B2D4B", whiteSpace: "nowrap", userSelect: "none" }}>
-        {formatDateShort(departureDate)}
+        {formatDateShort(departureDate) || "\u00a0"}
       </span>
       <input
-        ref={dateRef}
         type="date"
+        className="kw-date-cover"
+        aria-label="Date de la nuit"
         value={departureDate}
-        min={getTodayISO()}
-        onChange={(e) => setDepartureDate(e.target.value)}
-        style={{ position: "absolute", opacity: 0, width: 0, height: 0, pointerEvents: "none" }}
-        tabIndex={-1}
+        min={departureDate ? todayISO() : undefined}
+        onClick={(e) => e.currentTarget.showPicker?.()}
+        onChange={(e) => { if (e.target.value) setDepartureDate(e.target.value); }}
       />
     </div>
   );
@@ -432,12 +446,12 @@ export default function SearchBar({ onSearch, loading, compact = false, trip }: 
   if (compact) {
     return (
       <div ref={pillRef} className="kw-search" style={pillStyle}>
-        <AddressInput label="Départ"  placeholder="Ville, adresse" icon={departIcon}  value={origin}      onSelect={setOrigin}      {...common} />
+        <AddressInput label="Départ"  placeholder="Ville, adresse" icon={departIcon}  value={origin}      onSelect={setOrigin} onClear={() => setOrigin(null)} onSubmit={submit}      {...common} />
         <Divider />
-        <AddressInput label="Arrivée" placeholder="Ville, adresse" icon={arriveeIcon} value={destination} onSelect={setDestination} {...common} />
+        <AddressInput label="Arrivée" placeholder="Ville, adresse" icon={arriveeIcon} value={destination} onSelect={setDestination} onClear={() => setDestination(null)} onSubmit={submit} {...common} />
         <Divider />
         {dateField}
-        <button onClick={() => canSearch && onSearch(origin!, destination!, departureDate)} disabled={!canSearch} style={btnStyle}>
+        <button onClick={submit} disabled={!canSearch} style={btnStyle}>
           {loading ? "…" : "Chercher →"}
         </button>
         {dropdown && <PillDropdown dropdown={dropdown} compact />}
@@ -448,13 +462,13 @@ export default function SearchBar({ onSearch, loading, compact = false, trip }: 
   return (
     <div style={{ width: "100%" }}>
       <div ref={pillRef} className="kw-search" style={pillStyle}>
-        <AddressInput label="Départ"  placeholder="Ville, adresse" icon={departIcon}  value={origin}      onSelect={setOrigin}      {...common} />
+        <AddressInput label="Départ"  placeholder="Ville, adresse" icon={departIcon}  value={origin}      onSelect={setOrigin} onClear={() => setOrigin(null)} onSubmit={submit}      {...common} />
         <Divider />
-        <AddressInput label="Arrivée" placeholder="Ville, adresse" icon={arriveeIcon} value={destination} onSelect={setDestination} {...common} />
+        <AddressInput label="Arrivée" placeholder="Ville, adresse" icon={arriveeIcon} value={destination} onSelect={setDestination} onClear={() => setDestination(null)} onSubmit={submit} {...common} />
         <Divider />
         {dateField}
         <button
-          onClick={() => canSearch && onSearch(origin!, destination!, departureDate)}
+          onClick={submit}
           disabled={!canSearch}
           style={btnStyle}
           onMouseEnter={(e) => { if (canSearch) (e.currentTarget as HTMLElement).style.background = "#22A88C"; }}

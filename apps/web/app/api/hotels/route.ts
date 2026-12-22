@@ -28,7 +28,7 @@ function deduplicateByProximity(hotels: Hotel[]): Hotel[] {
 }
 
 export async function POST(req: NextRequest) {
-  const { stopPoint, stopPct = 50, departureDate, sources } = await req.json();
+  const { stopPoint, stopPct = 50, departureDate, sources } = (await req.json().catch(() => null)) ?? {};
 
   const { lat, lng } = stopPoint ?? {};
   const validPoint = Number.isFinite(lat) && Number.isFinite(lng) && Math.abs(lat) <= 90 && Math.abs(lng) <= 180;
@@ -37,7 +37,7 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({ error: "Étape ou date invalide" }, { status: 400 });
   }
 
-  const activeSources: string[] = sources ?? ["hotels_com", "booking"];
+  const activeSources: string[] = Array.isArray(sources) ? sources : ["hotels_com", "booking"];
   const { checkIn, checkOut } = getCheckDates(departureDate ?? null);
 
   // Les wrappers RapidAPI acceptent points[] — on passe [stopPoint] pour cibler une seule ville

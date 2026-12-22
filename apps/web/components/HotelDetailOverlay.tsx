@@ -1,21 +1,16 @@
 "use client";
 
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { Hotel } from "@/lib/amadeus";
 import { buildHotelsAffiliateUrl, getCheckDates } from "@/lib/affiliate";
 import { SOURCE_META } from "@/components/FilterBar";
+import { useEscape } from "@/lib/use-escape";
 
 interface Props {
   hotel: Hotel;
   estimatedArrival: string | null;
   departureDate: string | null; // "YYYY-MM-DD"
   onClose: () => void;
-}
-
-function addMinutes(hhmm: string, minutes: number): string {
-  const [h, m] = hhmm.split(":").map(Number);
-  const total = h * 60 + m + minutes;
-  return `${String(Math.floor(total / 60) % 24).padStart(2, "0")}:${String(total % 60).padStart(2, "0")}`;
 }
 
 function timeToMin(t: string): number {
@@ -30,6 +25,8 @@ export default function HotelDetailOverlay({ hotel, estimatedArrival, departureD
   const [photoHover, setPhotoHover] = useState(false);
   const [hoveredArrow, setHoveredArrow] = useState<"left" | "right" | null>(null);
   const [copied, setCopied] = useState(false);
+  const swipeStart = useRef<number | null>(null);
+  useEscape(true, onClose);
 
   const isLate = !!(
     estimatedArrival &&
@@ -61,16 +58,19 @@ export default function HotelDetailOverlay({ hotel, estimatedArrival, departureD
   const ctaSource = SOURCE_CTA[hotel.source ?? "osm"] ?? "Booking.com";
 
   async function handleShare() {
-    const arrivalPart = estimatedArrival ? ` nous fait arriver à ${estimatedArrival}` : "";
-    const shareText = `[Kipway] J'ai trouvé un hôtel sur notre route ! L'hôtel ${hotel.name} à ${hotel.city}${arrivalPart} 👉 Voir l'hôtel : ${bookingUrl}`;
+    const arrivalPart = estimatedArrival ? `, arrivée vers ${estimatedArrival}` : "";
+    const place = hotel.city ? ` à ${hotel.city}` : "";
+    const shareText = `J'ai trouvé un hôtel sur notre route : ${hotel.name}${place}${arrivalPart}. ${bookingUrl}`;
     if (navigator.share) {
       try {
-        await navigator.share({ title: `[Kipway] ${hotel.name}`, text: shareText });
+        await navigator.share({ title: `${hotel.name} · Kipway`, text: shareText });
       } catch { /* cancelled */ }
     } else {
-      await navigator.clipboard.writeText(shareText);
-      setCopied(true);
-      setTimeout(() => setCopied(false), 2000);
+      try {
+        await navigator.clipboard.writeText(shareText);
+        setCopied(true);
+        setTimeout(() => setCopied(false), 2000);
+      } catch { /* presse-papiers refusé */ }
     }
   }
 
@@ -89,12 +89,12 @@ export default function HotelDetailOverlay({ hotel, estimatedArrival, departureD
       />
 
       {/* Panel */}
-      <div style={{
+      <div className="kw-modal" role="dialog" aria-modal="true" aria-label={hotel.name} style={{
         position: "fixed",
         top: "50%", left: "50%",
         transform: "translate(-50%, -50%)",
         width: "min(480px, calc(100vw - 40px))",
-        maxHeight: "90vh",
+        maxHeight: "90dvh",
         background: "#FFFFFF",
         borderRadius: "24px",
         boxShadow: "0 32px 80px rgba(0,0,0,0.25)",
@@ -105,6 +105,14 @@ export default function HotelDetailOverlay({ hotel, estimatedArrival, departureD
 
         {/* ── CAROUSEL ── */}
         <div
+          className="kw-modal-photo"
+          onTouchStart={(e) => { swipeStart.current = e.touches[0].clientX; }}
+          onTouchEnd={(e) => {
+            if (swipeStart.current === null) return;
+            const dx = e.changedTouches[0].clientX - swipeStart.current;
+            swipeStart.current = null;
+            if (Math.abs(dx) > 40) setPhotoIdx((i) => Math.max(0, Math.min(photos.length - 1, i + (dx < 0 ? 1 : -1))));
+          }}
           style={{ position: "relative", height: "260px", flexShrink: 0, background: "#f3f4f6" }}
           onMouseEnter={() => setPhotoHover(true)}
           onMouseLeave={() => { setPhotoHover(false); setHoveredArrow(null); }}
@@ -134,7 +142,7 @@ export default function HotelDetailOverlay({ hotel, estimatedArrival, departureD
                   transition: "background 0.18s",
                 }}
               >
-                <span style={{
+                <span className="kw-photo-arrow" data-off={canNav ? undefined : ""} style={{
                   fontSize: "32px", fontWeight: 300, color: "#fff",
                   opacity: isHov && canNav ? 1 : 0,
                   transform: isHov ? "scale(1)" : "scale(0.8)",
@@ -149,7 +157,7 @@ export default function HotelDetailOverlay({ hotel, estimatedArrival, departureD
             src={photos[photoIdx]}
             alt={hotel.name}
             style={{ width: "100%", height: "100%", objectFit: "cover", transition: "opacity 0.2s" }}
-            onError={(e) => { (e.currentTarget as HTMLImageElement).src = "https://images.unsplash.com/photo-1566073771259-470ec8958588?w=600&h=400&fit=crop"; }}
+            onError={(e) => { (e.currentTarget as HTMLImageElement).src = "/hotel-sans-photo.svg"; }}
           />
 
 
@@ -162,6 +170,7 @@ export default function HotelDetailOverlay({ hotel, estimatedArrival, departureD
               {photos.map((_, k) => (
                 <button
                   key={k}
+                  aria-label={`Photo ${k + 1}`}
                   onClick={() => setPhotoIdx(k)}
                   style={{
                     width: k === photoIdx ? "18px" : "6px",
@@ -179,21 +188,26 @@ export default function HotelDetailOverlay({ hotel, estimatedArrival, departureD
             <button
               onClick={handleShare}
               style={{
-                width: "36px", height: "36px", borderRadius: "50%",
+                width: "40px", height: "40px", borderRadius: "50%",
                 background: "rgba(255,255,255,0.92)",
                 border: "none", cursor: "pointer",
                 display: "flex", alignItems: "center", justifyContent: "center",
-                fontSize: "16px",
+                fontSize: "16px", color: "#1B2D4B",
                 boxShadow: "0 2px 8px rgba(0,0,0,0.15)",
               }}
               title={copied ? "Copié !" : "Partager"}
+              aria-label={copied ? "Lien copié" : "Partager"}
             >
-              {copied ? "✓" : "⬆"}
+              {copied ? "✓" : (
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round"><path d="M12 15V3M7 8l5-5 5 5M5 13v6a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-6"/></svg>
+              )}
             </button>
             <button
               onClick={onClose}
+              aria-label="Fermer"
+              autoFocus
               style={{
-                width: "36px", height: "36px", borderRadius: "50%",
+                width: "40px", height: "40px", borderRadius: "50%",
                 background: "rgba(255,255,255,0.92)",
                 border: "none", cursor: "pointer",
                 display: "flex", alignItems: "center", justifyContent: "center",
@@ -251,7 +265,7 @@ export default function HotelDetailOverlay({ hotel, estimatedArrival, departureD
             {hotel.name}
           </div>
           <div style={{ fontSize: "14px", color: "#6B7280", marginBottom: "16px", display: "flex", alignItems: "center", gap: "8px", flexWrap: "wrap" }}>
-            <span>📍 {[hotel.address, hotel.city].filter(Boolean).join(", ")}</span>
+            <span>📍 {[hotel.address, hotel.city].filter(Boolean).join(", ") || "Commune non précisée"}</span>
             {hotel.rating && (
               <span style={{
                 background: "#FFF8E1", borderRadius: "8px",
@@ -268,20 +282,21 @@ export default function HotelDetailOverlay({ hotel, estimatedArrival, departureD
               background: "#F8F7F4", borderRadius: "14px", padding: "14px",
               display: "flex", flexDirection: "column", gap: "4px",
             }}>
-              <span style={{ fontSize: "11px", color: "#9ca3af", fontWeight: 600, textTransform: "uppercase", letterSpacing: "0.4px" }}>Détour</span>
+              <span style={{ fontSize: "11px", color: "#6B7280", fontWeight: 600, textTransform: "uppercase", letterSpacing: "0.4px" }}>Détour</span>
               <span style={{ fontSize: "18px", fontWeight: 800, color: "#2D4A70" }}>
                 {hotel.detourMinutes === null ? "Non connu" : hotel.detourMinutes === 0 ? "Sur la route" : `env. +${hotel.detourMinutes} min`}
               </span>
             </div>
 
             {/* Check-in */}
+            {hotel.checkinDeadline && (
             <div style={{
               background: hotel.checkinDeadline ? (isLate ? "rgba(240,210,100,0.15)" : "#F8F7F4") : "#F8F7F4",
               borderRadius: "14px", padding: "14px",
               border: isLate ? "1px solid rgba(240,210,100,0.5)" : "none",
               display: "flex", flexDirection: "column", gap: "4px",
             }}>
-              <span style={{ fontSize: "11px", color: "#9ca3af", fontWeight: 600, textTransform: "uppercase", letterSpacing: "0.4px" }}>
+              <span style={{ fontSize: "11px", color: "#6B7280", fontWeight: 600, textTransform: "uppercase", letterSpacing: "0.4px" }}>
                 Check-in max
               </span>
               {hotel.checkinDeadline ? (
@@ -299,20 +314,14 @@ export default function HotelDetailOverlay({ hotel, estimatedArrival, departureD
                 <span style={{ fontSize: "13px", color: "#9CA3AF", fontStyle: "italic" }}>Non communiqué</span>
               )}
             </div>
+            )}
 
-            {/* Borne EV */}
-            <div style={{
-              background: hotel.hasEVCharger ? "rgba(6,214,160,0.08)" : "#F8F7F4",
-              borderRadius: "14px", padding: "14px",
-              display: "flex", flexDirection: "column", gap: "4px",
-            }}>
-              <span style={{ fontSize: "11px", color: "#9ca3af", fontWeight: 600, textTransform: "uppercase", letterSpacing: "0.4px" }}>Borne EV</span>
-              {hotel.hasEVCharger ? (
-                <span style={{ fontSize: "18px", fontWeight: 800, color: "#06D6A0" }}>✓ Disponible</span>
-              ) : (
-                <span style={{ fontSize: "13px", color: "#9CA3AF", fontStyle: "italic" }}>Non communiqué</span>
-              )}
-            </div>
+            {hotel.hasEVCharger && (
+              <div style={{ background: "rgba(6,214,160,0.08)", borderRadius: "14px", padding: "14px", display: "flex", flexDirection: "column", gap: "4px" }}>
+                <span style={{ fontSize: "11px", color: "#6B7280", fontWeight: 600, textTransform: "uppercase", letterSpacing: "0.4px" }}>Borne électrique</span>
+                <span style={{ fontSize: "18px", fontWeight: 800, color: "#187A66" }}>✓ Disponible</span>
+              </div>
+            )}
 
             {/* Date de nuit */}
             {departureDate && (
@@ -320,9 +329,9 @@ export default function HotelDetailOverlay({ hotel, estimatedArrival, departureD
                 background: "#F0F7FF", borderRadius: "14px", padding: "14px",
                 display: "flex", flexDirection: "column", gap: "4px",
               }}>
-                <span style={{ fontSize: "11px", color: "#9ca3af", fontWeight: 600, textTransform: "uppercase", letterSpacing: "0.4px" }}>Nuit du</span>
+                <span style={{ fontSize: "11px", color: "#6B7280", fontWeight: 600, textTransform: "uppercase", letterSpacing: "0.4px" }}>Nuit du</span>
                 <span style={{ fontSize: "15px", fontWeight: 800, color: "#1B2D4B" }}>
-                  {new Date(departureDate).toLocaleDateString("fr-FR", { day: "numeric", month: "short" })}
+                  {new Date(departureDate + "T00:00:00").toLocaleDateString("fr-FR", { day: "numeric", month: "short" })}
                 </span>
               </div>
             )}
@@ -349,7 +358,7 @@ export default function HotelDetailOverlay({ hotel, estimatedArrival, departureD
             onMouseLeave={(e) => ((e.currentTarget as HTMLAnchorElement).style.background = "#2EC4A5")}
           >
             {departureDate
-              ? `Voir sur ${ctaSource} – ${new Date(departureDate).toLocaleDateString("fr-FR", { day: "numeric", month: "short" })} →`
+              ? `Voir sur ${ctaSource} – ${new Date(departureDate + "T00:00:00").toLocaleDateString("fr-FR", { day: "numeric", month: "short" })} →`
               : `Voir sur ${ctaSource} →`}
           </a>
         </div>

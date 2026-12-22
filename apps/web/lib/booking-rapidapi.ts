@@ -108,7 +108,7 @@ async function fetchHotels(
     const imgRaw = h.property?.photoUrls?.[0] ?? h.property?.mainPhoto ?? null;
     const imageUrl = imgRaw
       ? (imgRaw.startsWith("//") ? `https:${imgRaw}` : imgRaw)
-      : "https://images.unsplash.com/photo-1566073771259-470ec8958588?w=600&h=400&fit=crop";
+      : "/hotel-sans-photo.svg";
 
     // wishlistName = nom de la ville (ex: "Lyon") — confirmé sur la vraie API
     const city: string = h.property?.wishlistName ?? "";
