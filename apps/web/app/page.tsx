@@ -177,7 +177,6 @@ export default function HomePage() {
         <div style={{ borderTop: "1px solid rgba(0,0,0,0.07)", padding: "16px clamp(24px,6vw,80px)", display: "flex", alignItems: "center", justifyContent: "space-between", flexWrap: "wrap", gap: "8px" }}>
           <span style={{ fontSize: "12px", color: "#9CA3AF" }}>© 2026 Kipway · Tous droits réservés</span>
           <span style={{ fontSize: "12px", color: "#D1D5DB" }}>Données cartographiques © OpenStreetMap contributors</span>
-          <span style={{ fontSize: "12px", color: "#D1D5DB" }}>🔗 Liens partenaires — Kipway peut percevoir une commission sur les réservations effectuées via ses liens, sans surcoût pour vous.</span>
         </div>
       </footer>
 
